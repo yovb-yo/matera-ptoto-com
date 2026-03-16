@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matera – Conseil Syndical</title>
+<script>
+function showCare() {
+  document.getElementById('dashboardView').style.display = 'none';
+  document.getElementById('carePage').style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  document.querySelectorAll('.nav-item')[0].classList.add('active');
+}
+function openDossier() {
+  document.querySelectorAll('#dashboardView, #carePage, #messagePage, #incidentPage, #dossierPage, #filActuPage, #dossiersCoproPage, #mesDemandesPage, #questionPage, #questionAGPage').forEach(function(p) { p.style.display = 'none'; });
+  document.getElementById('dossierPage').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'none';
+}
+function closeDossier() {
+  document.getElementById('dossierPage').style.display = 'none';
+  document.getElementById('dashboardView').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+}
+function generateResume(el) {
+  var span = document.getElementById('ia-text');
+  span.textContent = '…';
+  setTimeout(function() {
+    span.textContent = 'Dégât des eaux constaté le 21/01 dans l\'escalier du Bât. B. Bâche posée en urgence, déclaration transmise à AXA le 22/01. RÉNOV+ mandaté, intervention prévue le 29/01. En attente du constat final.';
+    el.style.cursor = 'default';
+  }, 1200);
+}
+function openDossiersCopro() {
+  document.querySelectorAll('#dashboardView, #carePage, #messagePage, #incidentPage, #dossierPage, #filActuPage, #dossiersCoproPage, #mesDemandesPage, #questionPage, #questionAGPage').forEach(function(p) { p.style.display = 'none'; });
+  document.getElementById('dossiersCoproPage').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+}
+function openModalCommuniquer() {
+  document.getElementById('modalCommuniquer').classList.add('open');
+}
+function closeModalCommuniquer(e) {
+  if (!e || e.target === document.getElementById('modalCommuniquer')) {
+    document.getElementById('modalCommuniquer').classList.remove('open');
+    document.getElementById('modal-copro-dropdown').style.display = 'none';
+  }
+}
+function openModalCombobox() {
+  var dd = document.getElementById('modal-copro-dropdown');
+  var input = document.getElementById('modal-copro-search');
+  var placeholder = document.getElementById('modal-combobox-placeholder');
+  dd.style.display = 'block';
+  document.getElementById('modal-combobox-input').style.borderColor = '#4E49FC';
+  placeholder.style.display = 'none';
+  input.style.display = 'inline';
+  input.focus();
+}
+function selectModalCopro(el) {
+  var name = el.getAttribute('data-name');
+  var tag = document.createElement('span');
+  tag.className = 'copro-tag';
+  tag.setAttribute('data-name', name);
+  tag.innerHTML = name + '<button class="copro-tag-remove" onclick="this.parentElement.remove()" type="button">×</button>';
+  var inputEl = document.getElementById('modal-copro-search');
+  document.getElementById('modal-combobox-input').insertBefore(tag, inputEl);
+  document.getElementById('modal-combobox-placeholder').style.display = 'none';
+  inputEl.value = '';
+  filterModalCopros('');
+  inputEl.focus();
+  document.getElementById('modal-copro-dropdown').style.display = 'none';
+}
+function filterModalCopros(val) {
+  document.querySelectorAll('#modal-copro-dropdown .copro-option').forEach(function(item) {
+    item.style.display = item.getAttribute('data-name').toLowerCase().includes(val.toLowerCase()) ? 'block' : 'none';
+  });
+}
+function toggleNotif(el) {
+  el.classList.toggle('on');
+}
+function toggleMine() {
+  var track = document.getElementById('mine-track');
+  track.classList.toggle('on');
+  filterDossiers();
+}
+function filterDossiers() {
+  var search = document.getElementById('dossiers-search-input').value.toLowerCase();
+  var type = document.getElementById('dossiers-filter-type').value;
+  var status = document.getElementById('dossiers-filter-status').value;
+  var sort = document.getElementById('dossiers-sort').value;
+  var mineOnly = document.getElementById('mine-track') && document.getElementById('mine-track').classList.contains('on');
+  var rows = Array.from(document.querySelectorAll('#dossiers-list .dossier-row'));
+  var count = 0;
+  rows.forEach(function(row) {
+    var matchSearch = !search || row.getAttribute('data-title').toLowerCase().includes(search);
+    var matchType = !type || row.getAttribute('data-type') === type;
+    var matchStatus = !status || row.getAttribute('data-status') === status;
+    var matchMine = !mineOnly || row.getAttribute('data-mine') === 'true';
+    var visible = matchSearch && matchType && matchStatus && matchMine;
+    row.style.display = visible ? 'flex' : 'none';
+    if (visible) count++;
+  });
+  document.getElementById('dossiers-count').innerHTML = '<strong>' + count + '</strong> dossier' + (count > 1 ? 's' : '');
+  // Tri
+  var list = document.getElementById('dossiers-list');
+  var visibleRows = rows.filter(function(r) { return r.style.display !== 'none'; });
+  visibleRows.sort(function(a, b) {
+    if (sort === 'alpha') return a.getAttribute('data-title').localeCompare(b.getAttribute('data-title'));
+    if (sort === 'type') return a.getAttribute('data-type').localeCompare(b.getAttribute('data-type'));
+    return b.getAttribute('data-date').localeCompare(a.getAttribute('data-date'));
+  });
+  visibleRows.forEach(function(r) { list.appendChild(r); });
+}
+function openMesDemandes() {
+  document.querySelectorAll('#dashboardView, #carePage, #messagePage, #incidentPage, #dossierPage, #filActuPage, #dossiersCoproPage, #mesDemandesPage, #questionPage, #questionAGPage').forEach(function(p) { p.style.display = 'none'; });
+  document.getElementById('mesDemandesPage').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+}
+function openFilActu() {
+  document.querySelectorAll('#dashboardView, #carePage, #messagePage, #incidentPage, #dossierPage, #filActuPage, #dossiersCoproPage, #mesDemandesPage, #questionPage, #questionAGPage').forEach(function(p) { p.style.display = 'none'; });
+  document.getElementById('filActuPage').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+}
+function openQuestionAGPage() {
+  document.querySelectorAll('#dashboardView, #carePage, #messagePage, #incidentPage, #dossierPage, #filActuPage, #dossiersCoproPage, #mesDemandesPage, #questionPage, #questionAGPage').forEach(function(p) { p.style.display = 'none'; });
+  document.getElementById('questionAGPage').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+}
+function closeQuestionAGPage() {
+  document.querySelectorAll('#dashboardView, #carePage, #messagePage, #incidentPage, #dossierPage, #filActuPage, #dossiersCoproPage, #mesDemandesPage, #questionPage, #questionAGPage').forEach(function(p) { p.style.display = 'none'; });
+  document.getElementById('mesDemandesPage').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+}
+function openQuestionPage() {
+  document.querySelectorAll('#dashboardView, #carePage, #messagePage, #incidentPage, #dossierPage, #filActuPage, #dossiersCoproPage, #mesDemandesPage, #questionPage, #questionAGPage').forEach(function(p) { p.style.display = 'none'; });
+  document.getElementById('questionPage').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+}
+function closeQuestionPage() {
+  document.querySelectorAll('#dashboardView, #carePage, #messagePage, #incidentPage, #dossierPage, #filActuPage, #dossiersCoproPage, #mesDemandesPage, #questionPage, #questionAGPage').forEach(function(p) { p.style.display = 'none'; });
+  document.getElementById('mesDemandesPage').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+}
+function sendQuestionComment() {
+  var input = document.getElementById('question-comment');
+  var text = input.value.trim();
+  if (!text) return;
+  var list = document.querySelector('.echanges-list');
+  var html = '<div class="echange-item copro"><div class="echange-av" style="background:#EBEBFF;color:#4E49FC;">SR</div><div><div class="echange-name" style="text-align:right;">Sophie ROUSSEL</div><div class="echange-bubble"><div class="echange-text">' + text + '</div><div class="echange-time">À l\'instant</div></div></div></div>';
+  list.insertAdjacentHTML('beforeend', html);
+  input.value = '';
+}
+function toggleDemandeFilter(el) {
+  el.parentElement.querySelectorAll('.fil-filter').forEach(function(f) { f.classList.remove('active'); });
+  el.classList.add('active');
+  var filter = el.textContent.trim().toLowerCase();
+  // "incidents" → "incident", "questions" → "question"
+  if (filter === 'incidents') filter = 'incident';
+  if (filter === 'questions') filter = 'question';
+  document.querySelectorAll('#demandes-list .demande-row').forEach(function(row) {
+    if (filter === 'toutes') {
+      row.style.display = 'flex';
+    } else {
+      row.style.display = row.getAttribute('data-type') === filter ? 'flex' : 'none';
+    }
+  });
+}
+function toggleFilFilter(el) {
+  el.closest('.fil-actu-filters').querySelectorAll('.fil-filter').forEach(function(f) { f.classList.remove('active'); });
+  el.classList.add('active');
+}
+function toggleNavComm(el) {
+  var sub = document.getElementById('nav-comm-sub');
+  var chevron = document.getElementById('nav-comm-chevron');
+  var isOpen = sub.classList.contains('open');
+  sub.classList.toggle('open');
+  chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+function goToDashboard() {
+  document.getElementById('dashboardView').style.display = 'block';
+  document.getElementById('carePage').style.display = 'none';
+  document.getElementById('messagePage').style.display = 'none';
+  document.getElementById('incidentPage').style.display = 'none';
+  document.getElementById('dossierPage').style.display = 'none';
+  document.getElementById('filActuPage').style.display = 'none';
+  document.getElementById('dossiersCoproPage').style.display = 'none';
+  document.getElementById('mesDemandesPage').style.display = 'none';
+  document.getElementById('questionPage').style.display = 'none';
+  document.getElementById('questionAGPage').style.display = 'none';
+  document.getElementById('widgetBtn').style.display = 'flex';
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  document.querySelectorAll('.nav-item')[1].classList.add('active');
+}
+function togglePanel() {
+  var p = document.getElementById('panel');
+  var btn = document.getElementById('widgetBtn');
+  p.classList.toggle('open');
+  btn.style.visibility = p.classList.contains('open') ? 'hidden' : 'visible';
+}
+function goBack() {
+  var prev = backMap[cur];
+  if (prev !== undefined) goTo(prev);
+}
+function toggleAccordion() {
+  var c = document.getElementById('accContent');
+  var ch = document.getElementById('accChevron');
+  var open = c.style.display === 'block';
+  c.style.display = open ? 'none' : 'block';
+  ch.style.transform = open ? '' : 'rotate(180deg)';
+}
+function showPage(name) {
+  document.getElementById('dashboardView').style.display = 'none';
+  document.getElementById('messagePage').style.display = 'none';
+  document.getElementById('incidentPage').style.display = 'none';
+  document.getElementById('widgetBtn').style.display = 'none';
+  if (name === 'message') {
+    document.getElementById('messagePage').style.display = 'block';
+  } else {
+    var ip = document.getElementById('incidentPage');
+    ip.style.display = 'flex';
+    ip.style.flexDirection = 'column';
+  }
+}
+function closePage(name) {
+  document.getElementById(name + 'Page').style.display = 'none';
+  document.getElementById('dashboardView').style.display = 'block';
+  document.getElementById('widgetBtn').style.display = 'flex';
+}
+function openMessagePage() { togglePanel(); showPage('message'); }
+function openIncidentPage() { togglePanel(); showPage('incident'); goStep(1); }
+var cur = '0';
+var backMap = { 'chatbot': '0' };
+var titles = { '0': 'Contactez-nous', 'chatbot': 'Giorgia' };
+var unreadCount = 2;
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('sc-' + id).classList.add('active');
+  cur = id;
+  document.getElementById('panelTitle').textContent = titles[id] || 'Contactez-nous';
+  document.getElementById('backBtn').style.display = backMap[id] !== undefined ? 'flex' : 'none';
+}
+
+function goRecap() {
+  // Type d'incident
+  var typeEl = document.querySelector('.s-card.selected .s-lbl');
+  document.getElementById('recap-type').textContent = typeEl ? typeEl.textContent : '—';
+  // Localisation
+  var locEl = document.querySelector('#istep-2 .loc-btn.selected');
+  var batEl = document.querySelector('#loc-bat .loc-btn.selected');
+  var locText = locEl ? locEl.textContent : '—';
+  if (batEl) locText += ' · ' + batEl.textContent;
+  document.getElementById('recap-loc').textContent = locText;
+  // Photos
+  var uploadZone = document.getElementById('uploadZone');
+  var hasPhoto = uploadZone && uploadZone.innerHTML.includes('photo ajoutée');
+  document.getElementById('recap-photos').textContent = hasPhoto ? '1 photo ajoutée' : 'Aucune photo ajoutée';
+  // Description
+  var desc = document.getElementById('desc-sinistre').value.trim();
+  document.getElementById('recap-desc').textContent = desc || '—';
+  // Afficher l'étape récap
+  document.querySelectorAll('.incident-step').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('istep-recap').classList.add('active');
+  // Stepper : étape 4 marquée done, étape 5 active visuellement
+  for (var i = 1; i <= 5; i++) {
+    var dot = document.getElementById('ps' + i);
+    var lbl = document.getElementById('pl' + i);
+    if (i < 5) { dot.className = 's-dot done'; dot.textContent = '✓'; lbl.className = 's-label'; }
+    else { dot.className = 's-dot active'; dot.textContent = '✓'; lbl.className = 's-label'; }
+  }
+}
+function goStep(n) {
+  document.querySelectorAll('.incident-step').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('istep-' + n).classList.add('active');
+  for (var i = 1; i <= 5; i++) {
+    var dot = document.getElementById('ps' + i);
+    var lbl = document.getElementById('pl' + i);
+    if (i < n) { dot.className = 's-dot done'; dot.textContent = '✓'; lbl.className = 's-label'; }
+    else if (i === n) { dot.className = 's-dot active'; dot.textContent = i < 5 ? String(i) : '✓'; lbl.className = 's-label'; }
+    else { dot.className = 's-dot pending'; dot.textContent = i < 5 ? String(i) : '✓'; lbl.className = 's-label pending'; }
+  }
+}
+
+function selectSinistre(el) {
+  document.querySelectorAll('.s-card').forEach(function(c) { c.classList.remove('selected'); });
+  el.classList.add('selected');
+  document.getElementById('btnNext1').disabled = false;
+}
+
+function selectLoc(el) {
+  document.getElementById('istep-2').querySelectorAll('.loc-btn').forEach(function(b) {
+    if (!document.getElementById('loc-pc').contains(b) && !document.getElementById('loc-bat').contains(b)) { b.classList.remove('selected'); }
+  });
+  el.classList.add('selected');
+  document.getElementById('loc-pc').style.display = 'block';
+  document.getElementById('btnNext2').disabled = true;
+}
+
+function onCheckPC() { document.getElementById('loc-bat').style.display = 'block'; }
+
+function selectBat(el) {
+  document.getElementById('loc-bat').querySelectorAll('.loc-btn').forEach(function(b) { b.classList.remove('selected'); });
+  el.classList.add('selected');
+  document.getElementById('btnNext2').disabled = false;
+}
+
+function simulateUpload() {
+  document.getElementById('uploadZone').innerHTML = '<div style="font-size:32px">✅</div><p style="margin-top:8px;"><strong>1 photo ajoutée</strong></p>';
+}
+
+var actuData = [
+  { tag: 'AG', tagClass: 'tag-ag', title: 'Convocation AGO 2026 – 15 avril', date: '8 mars 2026', content: 'L\'assemblée générale ordinaire 2026 se tiendra le <strong>15 avril 2026 à 19h00</strong> au 12 rue des Lilas, Paris 11e – salle de réunion du rez-de-chaussée.<br><br>L\'ordre du jour provisoire comprend :<br>• Approbation des comptes de l\'exercice 2025<br>• Vote du budget prévisionnel 2026<br>• Travaux de réfection des balcons – validation des devis<br>• Questions diverses' },
+  { tag: 'Travaux', tagClass: 'tag-travaux', title: 'Réfection des balcons – début mi-avril', date: '2 mars 2026', content: 'Suite au vote en AG du 10 janvier 2026, les travaux de réfection des balcons débuteront <strong>à partir du 14 avril 2026</strong>.<br><br>L\'entreprise retenue est <strong>RÉNOV+</strong> (devis accepté : 38 400 € TTC). La durée estimée des travaux est de <strong>3 semaines</strong>.<br><br>Un filet de protection sera installé en façade durant toute la durée du chantier. L\'accès aux balcons sera interdit pendant cette période.' },
+  { tag: 'Paiement', tagClass: 'tag-paiement', title: 'Appel de fonds Q2 2026 – 450 €', date: '14 février 2026', content: 'L\'appel de fonds du <strong>2ème trimestre 2026</strong> d\'un montant de <strong>450 €</strong> est disponible.<br><br>Date d\'échéance : <strong>1er avril 2026</strong><br><br>Règlement par virement bancaire :<br>IBAN : FR76 3000 4028 3700 0100 0000 943<br>BIC : BNPAFRPPXXX<br>Référence : votre numéro de lot' },
+  { tag: 'Info', tagClass: 'tag-info', title: 'Intervention interphone – résolu', date: '3 février 2026', content: 'Le prestataire <strong>SECUR</strong> est intervenu le 3 février 2026 pour réparer la panne de l\'interphone principal (bâtiment A).<br><br>La cause : un défaut de connexion sur le tableau de distribution dû à l\'humidité.<br><br>L\'interphone est désormais pleinement opérationnel.' }
+];
+
+function openDrawer(index) {
+  var d = actuData[index];
+  var tagEl = document.getElementById('drawerTag');
+  tagEl.textContent = d.tag;
+  tagEl.className = 'drawer-tag ' + d.tagClass;
+  document.getElementById('drawerTitle').textContent = d.title;
+  document.getElementById('drawerDate').textContent = d.date;
+  document.getElementById('drawerContent').innerHTML = d.content;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+}
+
+function markRead(el, index) {
+  if (el.classList.contains('unread')) {
+    el.classList.remove('unread');
+    var dot = el.querySelector('.actu-unread-dot') || el.querySelector('.fil-unread-dot');
+    if (dot) dot.style.visibility = 'hidden';
+    unreadCount = Math.max(0, unreadCount - 1);
+    var badge = document.getElementById('unreadBadge');
+    if (badge) { if (unreadCount === 0) { badge.style.display = 'none'; } else { badge.textContent = unreadCount; } }
+  }
+  openDrawer(index);
+}
+
+function sendChat() {
+  var inp = document.getElementById('chatInput');
+  var msg = inp.value.trim();
+  if (!msg) return;
+  var box = document.getElementById('chatMsgs');
+  box.innerHTML += '<div class="chat-user-row"><div class="chat-user-bubble">' + msg + '</div></div>';
+  inp.value = '';
+  box.scrollTop = box.scrollHeight;
+  setTimeout(function() {
+    box.innerHTML += '<div class="chat-bot-row"><div class="chat-av">🤖</div><div class="chat-bot-bubble">Je comprends votre question. Laissez-moi vérifier cela pour vous…</div></div>';
+    box.scrollTop = box.scrollHeight;
+  }, 800);
+}
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+}
+function openCombobox() {
+  var dd = document.getElementById('copro-dropdown');
+  var input = document.getElementById('copro-search');
+  var placeholder = document.getElementById('combobox-placeholder');
+  dd.style.display = 'block';
+  document.getElementById('combobox-input').style.borderColor = '#4E49FC';
+  placeholder.style.display = 'none';
+  input.style.display = 'inline';
+  input.focus();
+}
+function toggleCoproDropdown(btn) { openCombobox(); }
+function selectCopro(el) {
+  var name = el.getAttribute('data-name');
+  var existing = document.querySelectorAll('.copro-tag');
+  for (var i = 0; i < existing.length; i++) {
+    if (existing[i].getAttribute('data-name') === name) return;
+  }
+  var tag = document.createElement('span');
+  tag.className = 'copro-tag';
+  tag.setAttribute('data-name', name);
+  tag.innerHTML = name + '<button class="copro-tag-remove" onclick="removeCopro(this)" type="button">×</button>';
+  var inputEl = document.getElementById('copro-search');
+  document.getElementById('combobox-input').insertBefore(tag, inputEl);
+  document.getElementById('combobox-placeholder').style.display = 'none';
+  inputEl.value = '';
+  filterCopros('');
+  inputEl.focus();
+}
+function removeCopro(btn) {
+  var tag = btn.parentElement;
+  tag.remove();
+  var tags = document.querySelectorAll('.copro-tag');
+  if (tags.length === 0) {
+    document.getElementById('combobox-placeholder').style.display = 'inline';
+  }
+}
+function filterCopros(val) {
+  document.querySelectorAll('.copro-option').forEach(function(item) {
+    item.style.display = item.getAttribute('data-name').toLowerCase().includes(val.toLowerCase()) ? 'block' : 'none';
+  });
+}
+document.addEventListener('click', function(e) {
+  var wrapper = document.getElementById('combobox-wrapper');
+  var dd = document.getElementById('copro-dropdown');
+  if (dd && wrapper && !wrapper.contains(e.target)) {
+    dd.style.display = 'none';
+    var tags = document.querySelectorAll('.copro-tag');
+    if (tags.length === 0) {
+      document.getElementById('combobox-placeholder').style.display = 'inline';
+      document.getElementById('combobox-input').style.borderColor = '#e5e7eb';
+    }
+    document.getElementById('copro-search').style.display = 'none';
+    document.getElementById('copro-search').value = '';
+    filterCopros('');
+  }
+});
+function sendComm() {
+  var chips = document.querySelectorAll('.comm-chip.selected');
+  if (chips.length === 0) { alert('Veuillez sélectionner au moins un destinataire ou canal.'); return; }
+  alert('Communication envoyée !');
+  document.querySelectorAll('.comm-chip').forEach(function(c) { c.classList.remove('selected'); });
+  document.querySelector('.comm-textarea').value = '';
+}
+</script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; display: flex; height: 100vh; overflow: hidden; color: #26262C; }
+nav { width: 240px; background: #fff; border-right: 1px solid #e8e8e8; display: flex; flex-direction: column; padding: 16px 0; flex-shrink: 0; }
+.nav-logo { display: flex; align-items: center; gap: 8px; padding: 0 16px 16px; border-bottom: 1px solid #f0f0f0; }
+.nav-logo span { font-weight: 700; font-size: 18px; color: #26262C; }
+.nav-logo .tag { font-size: 11px; color: #4E49FC; background: #EBEBFF; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; font-size: 13.5px; color: #374151; cursor: pointer; border-radius: 6px; margin: 1px 8px; }
+.nav-item:hover { background: #f9fafb; }
+.nav-item.active { background: #eff6ff; color: #4E49FC; font-weight: 500; }
+.nav-icon { width: 18px; height: 18px; opacity: 0.7; flex-shrink: 0; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-badge { margin-left: auto; background: #EBEBFF; color: #4E49FC; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 10px; }
+.nav-sub { display: none; padding: 2px 8px 4px 8px; }
+.nav-sub.open { display: block; }
+.nav-sub-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 36px; font-size: 13px; color: #6b7280; cursor: pointer; border-radius: 6px; }
+.nav-sub-item:hover { background: #f9fafb; color: #26262C; }
+.nav-sub-badge { background: #ef4444; color: white; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 10px; }
+.nav-footer { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid #f0f0f0; }
+.nav-promo { background: #fef3c7; border-radius: 8px; padding: 10px 12px; margin: 8px; display: flex; align-items: center; gap: 8px; }
+.nav-promo strong { display: block; font-size: 12px; color: #92400e; }
+.nav-promo span { color: #b45309; font-size: 11px; }
+.nav-user { display: flex; align-items: center; gap: 8px; padding: 8px 16px; }
+.avatar-sm { width: 26px; height: 26px; border-radius: 50%; background: #ddd; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #555; flex-shrink: 0; }
+main { flex: 1; overflow-y: auto; padding: 32px; }
+#dashboardView { display: block; }
+.dash-header { margin-bottom: 28px; }
+.dash-header h1 { font-size: 22px; font-weight: 700; color: #26262C; }
+.dash-header p { font-size: 14px; color: #6b7280; margin-top: 2px; }
+.dash-grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+.dash-left { display: flex; flex-direction: column; gap: 24px; }
+.dash-right { display: flex; flex-direction: column; gap: 24px; }
+.section-block { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+.section-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #f0f0f0; }
+.section-head h2 { font-size: 14px; font-weight: 700; color: #26262C; }
+.section-head-right { display: flex; align-items: center; gap: 8px; }
+.see-all { font-size: 12px; color: #4E49FC; cursor: pointer; font-weight: 500; }
+.see-all:hover { text-decoration: underline; }
+.actu-badge-count { background: #EBEBFF; color: #4E49FC; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+.actu-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #f5f6f8; cursor: pointer; transition: background 0.12s; position: relative; }
+.actu-item:last-child { border-bottom: none; }
+.actu-item:hover { background: #fafafa; }
+.actu-item.unread { background: #eef0ff; }
+.actu-unread-dot { width: 8px; height: 8px; border-radius: 50%; background: #4E49FC; flex-shrink: 0; }
+.actu-item:not(.unread) .actu-unread-dot { visibility: hidden; }
+.actu-tag { font-size: 10px; font-weight: 700; padding: 2px 0; border-radius: 6px; white-space: nowrap; flex-shrink: 0; width: 64px; text-align: center; }
+.tag-ag { background: #ede9fe; color: #6d28d9; }
+.tag-travaux { background: #fef3c7; color: #92400e; }
+.tag-paiement { background: #fee2e2; color: #991b1b; }
+.tag-info { background: #d1fae5; color: #065f46; }
+.actu-body { flex: 1; min-width: 0; }
+.actu-title { font-size: 13.5px; font-weight: 600; color: #26262C; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.actu-sub { font-size: 12px; color: #6b7280; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.actu-date { font-size: 11px; color: #9ca3af; white-space: nowrap; flex-shrink: 0; }
+.sujet-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 16px; border-bottom: 1px solid #f5f6f8; }
+.sujet-item:last-child { border-bottom: none; }
+.sujet-emoji { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+.sujet-body { flex: 1; }
+.sujet-title { font-size: 13px; font-weight: 600; color: #26262C; }
+.sujet-sub { font-size: 11.5px; color: #6b7280; margin-top: 2px; }
+.sujet-more { font-size: 11px; color: #9ca3af; padding: 10px 16px; text-align: center; border-top: 1px solid #f0f0f0; }
+.fin-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid #f5f6f8; }
+.fin-row:last-child { border-bottom: none; }
+.fin-label { font-size: 13px; color: #374151; }
+.fin-value { font-size: 13px; font-weight: 700; color: #26262C; }
+.fin-value.green { color: #059669; }
+.budget-bar-wrap { padding: 12px 16px 14px; border-bottom: 1px solid #f5f6f8; }
+.budget-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+.budget-bar-track { height: 6px; background: #f3f4f6; border-radius: 10px; overflow: hidden; }
+.budget-bar-fill { height: 100%; background: #4E49FC; border-radius: 10px; }
+.copro-head-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: #fafafa; border-bottom: 1px solid #f0f0f0; }
+.copro-head-label { font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: .04em; }
+.copro-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid #f5f6f8; }
+.copro-item:last-child { border-bottom: none; }
+.copro-name { font-size: 12.5px; color: #374151; }
+.copro-solde { font-size: 12.5px; font-weight: 600; }
+.solde-neg { color: #dc2626; }
+.solde-zero { color: #9ca3af; }
+.solde-pos { color: #059669; }
+.copro-footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #fef2f2; border-top: 1px solid #fecaca; }
+.copro-footer span { font-size: 12px; font-weight: 700; color: #991b1b; }
+/* DRAWER */
+.drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.drawer-overlay.open { opacity: 1; pointer-events: all; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; background: white; box-shadow: -8px 0 32px rgba(0,0,0,0.1); z-index: 400; transform: translateX(100%); transition: transform 0.25s ease; display: flex; flex-direction: column; }
+.drawer.open { transform: translateX(0); }
+.drawer-header { padding: 16px 20px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.drawer-header-left { display: flex; align-items: center; gap: 10px; }
+.drawer-close { background: none; border: none; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; color: #26262C; font-weight: 300; }
+.drawer-close:hover { background: #f3f4f6; }
+.drawer-close:hover { background: #e5e7eb; }
+.drawer-body { padding: 24px; overflow-y: auto; flex: 1; }
+.drawer-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+.drawer-title { font-size: 18px; font-weight: 700; color: #26262C; margin: 12px 0 4px; line-height: 1.3; }
+.drawer-date { font-size: 12px; color: #9ca3af; margin-bottom: 20px; }
+.drawer-divider { border: none; border-top: 1px solid #f0f0f0; margin: 20px 0; }
+.drawer-content { font-size: 14px; color: #26262C; line-height: 1.7; }
+
+.msg-back { display: inline-flex; align-items: center; gap: 4px; color: #4E49FC; font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: 24px; border: none; background: none; padding: 0; }
+.msg-back:hover { text-decoration: underline; }
+#messagePage { display: none; }
+.msg-header h2 { font-size: 20px; font-weight: 700; color: #26262C; }
+.msg-header p { font-size: 14px; color: #6b7280; margin-top: 4px; margin-bottom: 24px; }
+.msg-layout { display: flex; gap: 32px; align-items: flex-start; }
+.msg-form { max-width: 560px; flex: 1; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 14px; color: #26262C; outline: none; transition: border 0.15s; font-family: inherit; }
+.form-group input:focus, .form-group textarea:focus { border-color: #4E49FC; }
+.form-group textarea { resize: vertical; min-height: 180px; }
+.form-hint { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+.msg-sidebar { width: 260px; flex-shrink: 0; }
+.sidebar-block { background: #f9fafb; border-radius: 12px; padding: 16px; }
+.sidebar-block h4 { font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 14px; }
+.demand-card { background: white; border-radius: 8px; padding: 10px 12px; border: 1px solid #e5e7eb; cursor: pointer; margin-bottom: 8px; transition: border-color 0.15s; }
+.demand-card:last-child { margin-bottom: 0; }
+.demand-card:hover { border-color: #4E49FC; }
+.demand-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.demand-card-title { font-size: 12.5px; font-weight: 600; color: #26262C; margin-bottom: 2px; }
+.demand-card-sub { font-size: 11.5px; color: #6b7280; }
+.badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 10px; }
+.badge-en-cours { color: #4E49FC; background: #ede9fe; }
+.badge-resolu { color: #059669; background: #d1fae5; }
+.date-label { font-size: 11px; color: #9ca3af; }
+#incidentPage { display: none; }
+.incident-stepper { width: 160px; flex-shrink: 0; padding-top: 0; }
+.s-item { display: flex; align-items: flex-start; gap: 14px; position: relative; padding-bottom: 28px; }
+.s-item:last-child { padding-bottom: 0; }
+.s-item:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 34px; width: 2px; bottom: 0; background: #e5e7eb; }
+.s-dot { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; z-index: 1; }
+.s-dot.done { background: #dcfce7; color: #16a34a; font-size: 15px; }
+.s-dot.active { background: #4E49FC; color: white; }
+.s-dot.pending { background: #f3f4f6; color: #9ca3af; border: 1.5px solid #e5e7eb; }
+.s-label { font-size: 13px; font-weight: 600; color: #374151; padding-top: 6px; }
+.s-label.pending { color: #9ca3af; font-weight: 400; }
+.incident-content { flex: 1; }
+.incident-content h3 { font-size: 18px; font-weight: 700; color: #26262C; margin-bottom: 20px; }
+.incident-step { display: none; }
+.incident-step.active { display: block; }
+.sinistre-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 620px; }
+.s-card { border: 2px solid #e5e7eb; border-radius: 10px; padding: 20px 12px; text-align: center; cursor: pointer; transition: all 0.15s; background: white; }
+.s-card:hover, .s-card.selected { border-color: #4E49FC; background: #f5f4ff; }
+.s-emoji { font-size: 28px; margin-bottom: 8px; }
+.s-lbl { font-size: 13px; font-weight: 600; color: #26262C; line-height: 1.3; }
+.loc-btn { padding: 10px 20px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; background: white; color: #26262C; transition: all 0.15s; font-family: inherit; }
+.loc-btn:hover { border-color: #4E49FC; background: #f5f4ff; }
+.loc-btn.selected { border-color: #4E49FC; background: #f5f4ff; color: #4E49FC; font-weight: 600; }
+.chk-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #374151; cursor: pointer; padding: 8px 12px; border: 1.5px solid #e5e7eb; border-radius: 8px; transition: all 0.15s; }
+.chk-item:hover { border-color: #4E49FC; background: #f5f4ff; }
+.chk-item input[type=checkbox] { width: 16px; height: 16px; accent-color: #4E49FC; cursor: pointer; flex-shrink: 0; }
+.upload-zone { border: 2px dashed #d1d5db; border-radius: 10px; padding: 40px 20px; text-align: center; cursor: pointer; background: #fafafa; transition: all 0.15s; max-width: 480px; }
+.upload-zone:hover { border-color: #4E49FC; background: #f5f4ff; }
+.upload-zone p { font-size: 13px; color: #6b7280; margin-top: 8px; }
+.upload-zone strong { color: #4E49FC; }
+.btn-pri { padding: 9px 18px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; background: #4E49FC; color: white; transition: background 0.15s; font-family: inherit; }
+.btn-pri:hover { background: #3d38e0; }
+.btn-pri:disabled { background: #d1d5db; cursor: not-allowed; }
+.btn-sec { padding: 9px 18px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; background: white; color: #374151; transition: all 0.15s; font-family: inherit; }
+.btn-sec:hover { border-color: #9ca3af; }
+.skip-link { font-size: 12px; color: #9ca3af; cursor: pointer; }
+.skip-link:hover { color: #4E49FC; }
+.recap-block { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 16px; }
+.recap-label { font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.recap-value { font-size: 13.5px; color: #26262C; font-weight: 500; }
+/* CARE PAGE */
+#carePage { display: none; }
+.care-grid { display: grid; grid-template-columns: 1fr 280px; gap: 24px; align-items: start; margin-top: 24px; }
+.care-section { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+.care-section-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #f0f0f0; }
+.care-section-head h2 { font-size: 14px; font-weight: 700; color: #26262C; display: flex; align-items: center; gap: 8px; }
+.care-task { display: flex; align-items: flex-start; gap: 12px; padding: 11px 16px; border-bottom: 1px solid #f5f6f8; }
+.care-task:last-child { border-bottom: none; }
+.care-task-flag { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.care-task-body { flex: 1; }
+.care-task-title { font-size: 13px; font-weight: 500; color: #26262C; }
+.care-task-date { font-size: 11px; color: #ef4444; margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+.care-task-date.normal { color: #9ca3af; }
+.care-task-more { font-size: 12px; color: #4E49FC; cursor: pointer; text-align: center; padding: 10px; border-top: 1px solid #f0f0f0; }
+.care-note { padding: 14px 16px; border-bottom: 1px solid #f5f6f8; }
+.care-note:last-child { border-bottom: none; }
+.care-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.care-note-title { font-size: 13px; font-weight: 600; color: #4E49FC; cursor: pointer; }
+.care-note-meta { font-size: 11px; color: #9ca3af; margin-bottom: 6px; }
+.care-note-body { font-size: 12.5px; color: #374151; line-height: 1.5; }
+.care-note-actions { font-size: 12px; color: #4E49FC; margin-top: 6px; cursor: pointer; }
+.care-dossier { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #f5f6f8; }
+.care-dossier:last-child { border-bottom: none; }
+.care-dossier-name { font-size: 13px; color: #374151; flex: 1; }
+.care-prio { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+.care-prio-2 { background: #fef3c7; color: #92400e; }
+.care-info-block { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.care-info-block h4 { font-size: 14px; font-weight: 700; color: #26262C; margin-bottom: 10px; }
+.care-info-row { font-size: 12.5px; color: #374151; margin-bottom: 4px; line-height: 1.5; }
+.care-info-row a { color: #4E49FC; text-decoration: none; }
+.care-cs-item { font-size: 12.5px; color: #4E49FC; margin-bottom: 3px; cursor: pointer; }
+.care-lia { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+.care-lia h4 { font-size: 14px; font-weight: 700; color: #26262C; margin-bottom: 6px; }
+.care-lia p { font-size: 12px; color: #6b7280; margin-bottom: 10px; line-height: 1.5; }
+.care-lia-btn { width: 100%; padding: 8px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 13px; cursor: pointer; color: #374151; font-family: inherit; }
+.care-lia-btn:hover { background: #f3f4f6; }
+/* COMMUNICATION */
+.comm-row { display: flex; gap: 16px; margin-bottom: 16px; }
+.comm-group { flex: 1; }
+.comm-group label { display: block; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+.copro-option { display:block; width:100%; padding:9px 14px; background:white; border:none; text-align:left; font-size:13px; color:#26262C; cursor:pointer; font-family:inherit; border-bottom:1px solid #f5f6f8; }
+.copro-option:last-child { border-bottom:none; }
+.copro-option:hover { background:#f5f4ff; color:#4E49FC; }
+.comm-chips { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.copro-option { display:block; width:100%; padding:9px 14px; background:white; border:none; text-align:left; font-size:13px; color:#26262C; cursor:pointer; font-family:inherit; border-bottom:1px solid #f5f6f8; }
+.copro-option:last-child { border-bottom:none; }
+.copro-option:hover { background:#f5f4ff; color:#4E49FC; }
+.copro-option.hidden { display:none; }
+.copro-tag { display:inline-flex; align-items:center; gap:5px; background:#f3f4f6; border:1px solid #e5e7eb; border-radius:5px; padding:2px 8px 2px 10px; font-size:12.5px; font-weight:500; color:#26262C; }
+.copro-tag-remove { background:none; border:none; cursor:pointer; color:#9ca3af; font-size:14px; line-height:1; padding:0; display:flex; align-items:center; }
+.copro-tag-remove:hover { color:#374151; }
+#combobox-input:focus-within { border-color:#4E49FC; }
+.comm-chip { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 13px; font-weight: 600; color: #26262C; cursor: pointer; background: white; transition: all 0.15s; font-family: inherit; user-select: none; }
+.comm-chip:hover { border-color: #4E49FC; background: #f9f8ff; }
+.comm-chip.selected { border-color: #4E49FC; background: #EBEBFF; color: #26262C; }
+.comm-chip-box { display: none; }
+.comm-chip.selected .comm-chip-box { background: #4E49FC; border-color: #4E49FC; }
+.comm-chip-check { display: none; color: white; font-size: 11px; font-weight: 700; }
+.comm-chip.selected .comm-chip-check { display: block; }
+.comm-textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 14px; color: #26262C; outline: none; resize: vertical; min-height: 120px; font-family: inherit; transition: border 0.15s; margin-bottom: 16px; }
+.comm-textarea:focus { border-color: #4E49FC; }
+.comm-footer { display: flex; justify-content: flex-end; }
+
+.widget-btn { position: fixed; bottom: 28px; right: 28px; background: #4E49FC; color: white; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.15s; z-index: 100; }
+.widget-btn:hover { background: #3d38e0; }
+.panel { position: fixed; bottom: 28px; right: 28px; width: 360px; background: white; border-radius: 16px; box-shadow: 0 8px 40px rgba(0,0,0,0.13); overflow: hidden; z-index: 200; transform: scale(0.95) translateY(10px); opacity: 0; pointer-events: none; transition: all 0.2s ease; transform-origin: bottom right; }
+.panel.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+.panel-header { background: #4E49FC; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+.panel-header-left { display: flex; align-items: center; gap: 8px; }
+.panel-header h3 { font-size: 15px; font-weight: 600; color: white; }
+.ph-back { background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.ph-back:hover { background: rgba(255,255,255,0.35); }
+.ph-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+.ph-close:hover { background: rgba(255,255,255,0.35); }
+.screen { display: none; }
+.screen.active { display: block; }
+.panel-body { padding: 18px; }
+.gest-bloc { display: flex; align-items: center; gap: 12px; background: #f9fafb; border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
+.gest-av { width: 38px; height: 38px; border-radius: 50%; background: #ede9fe; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #4E49FC; font-size: 15px; flex-shrink: 0; }
+.gest-info strong { font-size: 14px; color: #26262C; display: block; }
+.gest-info span { font-size: 12px; color: #6b7280; }
+.choice-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1.5px solid #e5e7eb; border-radius: 10px; cursor: pointer; transition: background 0.15s; background: white; width: 100%; text-align: left; margin-bottom: 8px; }
+.choice-row:hover { background: #f5f4ff; }
+.c-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.c-text strong { font-size: 13.5px; color: #26262C; display: block; font-weight: 600; }
+.c-text span { font-size: 12px; color: #6b7280; margin-top: 8px; display: block; }
+.c-arrow { margin-left: auto; color: #9ca3af; font-size: 18px; flex-shrink: 0; }
+.accordion { border: 1.5px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
+.accordion-trigger { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: white; border: none; cursor: pointer; text-align: left; transition: background 0.15s; }
+.accordion-trigger:hover { background: #f5f4ff; }
+.accordion-content { display: none; border-top: 1px solid #f0f0f0; }
+.acc-item { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 14px 11px 26px; background: white; border: none; border-bottom: 1px solid #f0f0f0; cursor: pointer; text-align: left; transition: background 0.15s; }
+.acc-item:hover { background: #f5f4ff; }
+.acc-item:last-child { border-bottom: none; }
+.acc-item.phone-item { cursor: default; }
+.acc-item.phone-item:hover { background: white; }
+.chat-messages { height: 240px; overflow-y: auto; padding: 14px 16px; }
+.chat-bot-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.chat-av { width: 28px; height: 28px; border-radius: 50%; background: #f3f4ff; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.chat-bot-bubble { background: #f3f4f6; border-radius: 0 10px 10px 10px; padding: 9px 12px; font-size: 13px; color: #26262C; max-width: 220px; line-height: 1.4; }
+.chat-user-row { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.chat-user-bubble { background: #4E49FC; color: white; border-radius: 10px 10px 0 10px; padding: 9px 12px; font-size: 13px; max-width: 220px; line-height: 1.4; }
+.chat-input-row { padding: 10px 14px; border-top: 1px solid #f0f0f0; display: flex; gap: 8px; }
+.chat-input-row input { flex: 1; padding: 8px 12px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 13px; outline: none; font-family: inherit; }
+.chat-input-row input:focus { border-color: #4E49FC; }
+.chat-send { background: #4E49FC; border: none; border-radius: 8px; width: 34px; height: 34px; cursor: pointer; color: white; font-size: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.chat-send:hover { background: #3d38e0; }
+/* PAGE MES DEMANDES */
+#mesDemandesPage { display: none; }
+/* PAGE QUESTION */
+#questionPage { display: none; }
+.question-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; max-width: 900px; }
+.echanges-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+.echange-item { display: flex; gap: 12px; }
+.echange-item.gestionnaire { flex-direction: row; }
+.echange-item.copro { flex-direction: row-reverse; }
+.echange-av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+.echange-bubble { padding: 12px 16px; border-radius: 12px; max-width: 480px; line-height: 1.5; }
+.echange-item.gestionnaire .echange-bubble { background: #f3f4f6; border-radius: 4px 12px 12px 12px; }
+.echange-item.copro .echange-bubble { background: #EBEBFF; border-radius: 12px 4px 12px 12px; }
+.echange-name { font-size: 12px; font-weight: 600; color: #6b7280; margin-bottom: 4px; }
+.echange-text { font-size: 13.5px; color: #26262C; }
+.echange-time { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+.new-comment { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+.new-comment textarea { width: 100%; padding: 14px 16px; border: none; outline: none; font-size: 13.5px; font-family: inherit; color: #26262C; resize: none; min-height: 90px; display: block; }
+.new-comment-footer { padding: 10px 14px; border-top: 1px solid #f0f0f0; display: flex; justify-content: flex-end; }
+.demandes-list { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; max-width: 780px; }
+.demande-row { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #f5f6f8; cursor: pointer; transition: background 0.15s; }
+.demande-row:last-child { border-bottom: none; }
+.demande-row:hover { background: #f9fafb; }
+.demande-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.demande-body { flex: 1; min-width: 0; }
+.demande-title { font-size: 13.5px; font-weight: 600; color: #26262C; margin-bottom: 2px; }
+.demande-sub { font-size: 12.5px; color: #6b7280; }
+.demande-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.demande-date { font-size: 12px; color: #9ca3af; }
+/* PAGE FIL D'ACTUALITÉ */
+#filActuPage { display: none; }
+.fil-actu-layout { max-width: 780px; }
+.fil-actu-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.fil-filter { padding: 5px 14px; border: 1.5px solid #e5e7eb; border-radius: 20px; font-size: 12.5px; font-weight: 500; color: #6b7280; cursor: pointer; background: white; transition: all 0.15s; font-family: inherit; }
+.fil-filter:hover { border-color: #4E49FC; color: #4E49FC; }
+.fil-filter.active { border-color: #4E49FC; background: #EBEBFF; color: #4E49FC; font-weight: 600; }
+.fil-actu-list { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+.fil-actu-item { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #f5f6f8; cursor: pointer; transition: background 0.15s; }
+.fil-actu-item:last-child { border-bottom: none; }
+.fil-actu-item:hover { background: #f9fafb; }
+.fil-actu-item.unread { background: #eef0ff; }
+.fil-actu-item.unread:hover { background: #e5e8ff; }
+.fil-unread-dot { width: 8px; height: 8px; border-radius: 50%; background: #4E49FC; flex-shrink: 0; visibility: hidden; }
+.fil-actu-item.unread .fil-unread-dot { visibility: visible; }
+.fil-actu-body { flex: 1; min-width: 0; }
+.fil-actu-title { font-size: 14px; font-weight: 600; color: #26262C; margin-bottom: 3px; }
+.fil-actu-sub { font-size: 13px; color: #6b7280; }
+.fil-actu-date { font-size: 12px; color: #9ca3af; flex-shrink: 0; }
+.fil-month-sep { padding: 10px 20px 6px; font-size: 11px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .06em; background: #f9fafb; border-bottom: 1px solid #f0f0f0; }
+/* PAGE DOSSIERS COPRO */
+#dossiersCoproPage { display: none; }
+.dossiers-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.dossiers-search { flex: 1; min-width: 200px; position: relative; }
+.dossiers-search input { width: 100%; padding: 9px 14px 9px 38px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 13.5px; font-family: inherit; outline: none; color: #26262C; transition: border 0.15s; }
+.dossiers-search input:focus { border-color: #4E49FC; }
+.dossiers-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.dossiers-select { padding: 9px 14px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 13px; font-family: inherit; color: #374151; background: white; cursor: pointer; outline: none; transition: border 0.15s; }
+.dossiers-select:focus { border-color: #4E49FC; }
+.dossiers-results { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+.dossiers-results strong { color: #26262C; }
+.dossiers-list { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+.dossier-row { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid #f5f6f8; cursor: pointer; transition: background 0.15s; }
+.dossier-row:last-child { border-bottom: none; }
+.dossier-row:hover { background: #f9fafb; }
+.dossier-emoji { font-size: 20px; flex-shrink: 0; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: #f3f4f6; border-radius: 8px; }
+.dossier-row-body { flex: 1; min-width: 0; }
+.dossier-row-title { font-size: 13.5px; font-weight: 600; color: #26262C; margin-bottom: 2px; }
+.dossier-row-sub { font-size: 12.5px; color: #6b7280; }
+.dossier-row-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.dossier-row-date { font-size: 12px; color: #9ca3af; }
+.dossier-notif { width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 0.15s;flex-shrink:0; }
+.dossier-notif:hover { background:#f3f4f6; }
+.dossier-notif svg { opacity:0.25;stroke:#26262C; }
+.dossier-notif.active svg { opacity:1;stroke:#26262C; }
+.dossier-notif.active { background:none; }
+.dossiers-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; flex-shrink: 0; }
+.dossiers-toggle-label { font-size: 13px; color: #374151; white-space: nowrap; }
+.toggle-track { width: 36px; height: 20px; border-radius: 20px; background: #d1d5db; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.toggle-track.on { background: #16a34a; }
+.toggle-thumb { width: 16px; height: 16px; border-radius: 50%; background: white; position: absolute; top: 2px; left: 2px; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.toggle-track.on .toggle-thumb { left: 18px; }
+.dossier-status { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.dossier-status.en-cours { background: #EBEBFF; color: #4E49FC; }
+.dossier-status.termine { background: #dcfce7; color: #16a34a; }
+.dossier-status.attente { background: #fef3c7; color: #92400e; }
+/* DOSSIER PAGE */
+#dossierPage { display: none; }
+.dossier-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+.dossier-header { margin-bottom: 24px; }
+/* MODAL COMMUNIQUER */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 300; display: none; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 16px; width: 540px; max-width: calc(100vw - 40px); box-shadow: 0 20px 60px rgba(0,0,0,0.18); overflow: hidden; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid #f0f0f0; }
+.modal-header h3 { font-size: 16px; font-weight: 700; color: #26262C; }
+.modal-close { background: none; border: none; font-size: 22px; color: #9ca3af; cursor: pointer; line-height: 1; padding: 0; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; }
+.modal-close:hover { background: #f3f4f6; color: #26262C; }
+.modal-body { padding: 20px 24px; background: #f9fafb; display: flex; flex-direction: column; gap: 12px; }
+.modal-section { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; }
+.modal-section-label { font-size: 12px; font-weight: 600; color: #26262C; margin-bottom: 10px; display: block; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid #f0f0f0; display: flex; justify-content: flex-end; gap: 8px; }
+.comm-textarea { width: 100%; border: none; outline: none; font-size: 13.5px; font-family: inherit; color: #26262C; resize: none; min-height: 100px; background: transparent; }
+.dossier-header h1 { font-size: 22px; font-weight: 700; color: #26262C; margin-bottom: 6px; }
+.dossier-tag { display: inline-flex; align-items: center; gap: 6px; background: #EBEBFF; color: #4E49FC; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+.dossier-section { background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+.dossier-section-head { padding: 14px 18px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; }
+.dossier-section-head h3 { font-size: 14px; font-weight: 700; color: #26262C; }
+.dossier-section-body { padding: 16px 18px; }
+.apercu-row { font-size: 13.5px; color: #374151; margin-bottom: 8px; display: flex; align-items: baseline; gap: 8px; }
+.apercu-row::before { content: '•'; color: #9ca3af; flex-shrink: 0; }
+.apercu-row span { color: #26262C; font-weight: 500; }
+.voir-plus { font-size: 13px; color: #4E49FC; cursor: pointer; font-weight: 500; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; }
+.voir-plus:hover { text-decoration: underline; }
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.photo-thumb { border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.actions-list { font-size: 13.5px; color: #374151; }
+/* Timeline */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: flex; gap: 14px; padding: 14px 18px; border-bottom: 1px solid #f5f6f8; }
+.tl-item:last-child { border-bottom: none; }
+.tl-dot-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding-top: 2px; }
+.tl-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+.tl-dot.done { background: #dcfce7; color: #16a34a; font-size: 13px; }
+.tl-dot.active { background: #4E49FC; color: white; font-size: 11px; font-weight: 700; }
+.tl-dot.pending { background: #f3f4f6; color: #9ca3af; border: 1.5px solid #e5e7eb; }
+.tl-body { flex: 1; }
+.tl-title { font-size: 13.5px; font-weight: 600; color: #26262C; margin-bottom: 2px; }
+.tl-title.pending { color: #9ca3af; font-weight: 400; }
+.tl-meta { font-size: 12px; color: #6b7280; }
+/* IA résumé */
+.ia-box { border: 1.5px solid #C0C0C9; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 0.15s; }
+.ia-box:hover { background: #f5f4ff; }
+.ia-box span { font-size: 13.5px; color: #504F59; font-weight: 500; }
+/* Documents */
+.doc-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f5f6f8; }
+.doc-item:last-child { border-bottom: none; }
+.doc-badge { flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:#E51717;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;color:white;letter-spacing:.5px;line-height:1; }
+.doc-name { font-size: 13px; color: #26262C; font-weight: 500; cursor: pointer; }
+.doc-name:hover { color: #4E49FC; text-decoration: underline; }
+/* FAQ */
+.faq-item { border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 11px 14px; font-size: 13.5px; color: #504F59; font-weight: 500; cursor: pointer; margin-bottom: 8px; transition: background 0.15s; }
+.faq-item:hover { background: #f5f4ff; }
+/* Sidebar dossier */
+.dossier-sidebar-block { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.dossier-sidebar-block h4 { font-size: 13px; font-weight: 700; color: #26262C; margin-bottom: 12px; }
+.statut-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 600; background: #EBEBFF; color: #4E49FC; }
+.statut-dot { width: 8px; height: 8px; border-radius: 50%; background: #4E49FC; }
+.sidebar-info-row { display: flex; justify-content: space-between; font-size: 12.5px; color: #374151; padding: 6px 0; border-bottom: 1px solid #f5f6f8; }
+.sidebar-info-row:last-child { border-bottom: none; }
+.sidebar-info-label { color: #6b7280; }
+.contact-bloc { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f5f6f8; }
+.contact-bloc:last-child { border-bottom: none; }
+.contact-av { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: white; flex-shrink: 0; }
+.contact-name { font-size: 13px; font-weight: 600; color: #26262C; }
+.contact-role { font-size: 11.5px; color: #6b7280; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><span>matera</span><span class="tag">Élargi</span></div>
+  <div style="padding:12px 8px 4px">
+    <div class="nav-item" onclick="showCare()" style="color:#B03091;">
+      <svg class="nav-icon" fill="none" stroke="#B03091" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+      Dashboard Care
+    </div>
+    <div class="nav-item active" onclick="goToDashboard()" style="cursor:pointer;">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Tableau de bord
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5m4 0H9"/></svg>
+      Ma copropriété
+    </div>
+    <div class="nav-item" onclick="toggleNavComm(this)" style="cursor:pointer;">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      <span style="flex:1;">Communications</span>
+      <span class="nav-badge">63</span>
+      <svg id="nav-comm-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;transition:transform 0.2s;margin-left:4px;"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="nav-sub" id="nav-comm-sub">
+      <div class="nav-sub-item" onclick="openFilActu()">Fil d'actualité <span class="nav-sub-badge" style="background:#EBEBFF;color:#4E49FC;">2</span></div>
+      <div class="nav-sub-item" onclick="openMesDemandes()">Mes demandes <span class="nav-sub-badge" style="background:#EBEBFF;color:#4E49FC;">3</span></div>
+      <div class="nav-sub-item">Message privé</div>
+      <div class="nav-sub-item">Courriers</div>
+      <div class="nav-sub-item">Affiches</div>
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Finances <span class="nav-badge">2</span>
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Assemblées
+    </div>
+    <div class="nav-item" onclick="openDossiersCopro()" style="cursor:pointer;">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/></svg>
+      Dossiers de la copro
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Documents
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Paramètres
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Centre d'aide
+    </div>
+  </div>
+  <div class="nav-footer">
+    <div class="nav-promo">
+      <span style="font-size:18px">🏠</span>
+      <div><strong>Gestion Locative</strong><span>Obtenez votre devis</span></div>
+      <span style="margin-left:auto;color:#9ca3af;cursor:pointer">×</span>
+    </div>
+    <div class="nav-user">
+      <div class="avatar-sm">SR</div>
+      <span style="font-size:13px">Sophie ROUSSEL</span>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <div id="dashboardView">
+    <div class="dash-header">
+      <h1>Bonsoir Sophie,</h1>
+      <p>Voilà ce qu'il se passe dans votre copropriété.</p>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-left">
+        <!-- Fil d'actualité -->
+        <div class="section-block">
+          <div class="section-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <h2>Fil d'actualité</h2>
+              <span class="actu-badge-count" id="unreadBadge">2</span>
+            </div>
+            <span class="see-all">Tout voir</span>
+          </div>
+          <div class="actu-item unread" onclick="markRead(this, 0)">
+            <span class="actu-unread-dot"></span>
+            <span class="actu-tag tag-ag">AG</span>
+            <div class="actu-body">
+              <div class="actu-title">Convocation AGO 2026 – 15 avril</div>
+              <div class="actu-sub">Ordre du jour disponible dans Documents</div>
+            </div>
+            <span class="actu-date">8 mars</span>
+          </div>
+          <div class="actu-item unread" onclick="markRead(this, 1)">
+            <span class="actu-unread-dot"></span>
+            <span class="actu-tag tag-travaux">Travaux</span>
+            <div class="actu-body">
+              <div class="actu-title">Réfection des balcons – début mi-avril</div>
+              <div class="actu-sub">Entreprise RÉNOV+ – durée estimée 3 semaines</div>
+            </div>
+            <span class="actu-date">2 mars</span>
+          </div>
+          <div class="actu-item" onclick="markRead(this, 2)">
+            <span class="actu-unread-dot"></span>
+            <span class="actu-tag tag-paiement">Paiement</span>
+            <div class="actu-body">
+              <div class="actu-title">Appel de fonds Q2 2026 – 450 €</div>
+              <div class="actu-sub">Échéance au 1er avril 2026</div>
+            </div>
+            <span class="actu-date">14 fév.</span>
+          </div>
+          <div class="actu-item" onclick="markRead(this, 3)">
+            <span class="actu-unread-dot"></span>
+            <span class="actu-tag tag-info">Info</span>
+            <div class="actu-body">
+              <div class="actu-title">Intervention interphone – résolu</div>
+              <div class="actu-sub">Prestataire SECUR intervenu le 3 fév.</div>
+            </div>
+            <span class="actu-date">3 fév.</span>
+          </div>
+        </div>
+
+        <!-- Sujets en cours -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Derniers dossiers en cours</h2>
+            <div class="section-head-right">
+<span class="see-all">Tout voir</span>
+            </div>
+          </div>
+          <div class="sujet-item">
+            <span class="sujet-emoji">⚖️</span>
+            <div class="sujet-body">
+              <div class="sujet-title">Recouvrement de charges – Guillaume LEBEE</div>
+              <div class="sujet-sub">Contentieux · Suivi avocat</div>
+            </div>
+          </div>
+          <div class="sujet-item">
+            <span class="sujet-emoji">🔧</span>
+            <div class="sujet-body">
+              <div class="sujet-title">Ascenseur – bruit sourd (frottement)</div>
+              <div class="sujet-sub">Maintenance · Prestataire contacté</div>
+            </div>
+          </div>
+          <div class="sujet-item">
+            <span class="sujet-emoji">📋</span>
+            <div class="sujet-body">
+              <div class="sujet-title">AG ordinaire en cours de préparation</div>
+              <div class="sujet-sub">Administratif · En cours</div>
+            </div>
+          </div>
+          <div class="sujet-item" onclick="openDossier()" style="cursor:pointer;">
+            <span class="sujet-emoji">💧</span>
+            <div class="sujet-body">
+              <div class="sujet-title">Dégât des eaux – escalier Bât. B</div>
+              <div class="sujet-sub">Sinistre · Déclaration assurance en cours</div>
+            </div>
+          </div>
+          <div class="sujet-item">
+            <span class="sujet-emoji">🏗️</span>
+            <div class="sujet-body">
+              <div class="sujet-title">Balcons – audit structurel en cours</div>
+              <div class="sujet-sub">Travaux · Devis reçus</div>
+            </div>
+          </div>
+          <div class="sujet-item">
+            <span class="sujet-emoji">⚖️</span>
+            <div class="sujet-body">
+              <div class="sujet-title">Anciens copropriétaires débiteurs</div>
+              <div class="sujet-sub">Contentieux · En attente</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="dash-right">
+        <!-- Finances -->
+        <div class="section-block">
+          <div class="section-head"><h2>Finances</h2><span class="see-all">Détail</span></div>
+          <div class="fin-row">
+            <span class="fin-label">Compte bancaire</span>
+            <span class="fin-value green">3 281,15 €</span>
+          </div>
+          <div class="budget-bar-wrap">
+            <div class="budget-bar-label">
+              <span>Budget consommé 2026</span>
+              <span style="font-weight:600;color:#26262C;">18 %</span>
+            </div>
+            <div class="budget-bar-track"><div class="budget-bar-fill" style="width:18%"></div></div>
+          </div>
+          <div class="fin-row">
+            <span class="fin-label">Charges prévisionnelles</span>
+            <span class="fin-value">42 000 €</span>
+          </div>
+          <div class="fin-row">
+            <span class="fin-label">Dépenses réalisées</span>
+            <span class="fin-value">7 560 €</span>
+          </div>
+        </div>
+
+        <!-- Copropriétaires -->
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Copropriétaires</h2>
+            <span class="see-all">Tout voir</span>
+          </div>
+
+          <div class="copro-item"><span class="copro-name">Guillaume LEBEE</span><span class="copro-solde solde-neg">−2 319,47 €</span></div>
+          <div class="copro-item"><span class="copro-name">Stéphane &amp; V. WATTS</span><span class="copro-solde solde-neg">−1 148,63 €</span></div>
+          <div class="copro-item"><span class="copro-name">Benoît RIOU</span><span class="copro-solde solde-neg">−224,08 €</span></div>
+          <div class="copro-item"><span class="copro-name">CHAGNY / SHEPELEVA</span><span class="copro-solde solde-neg">−148,56 €</span></div>
+          <div class="copro-item"><span class="copro-name">Monique THOMASSET</span><span class="copro-solde solde-neg">−127,20 €</span></div>
+          <div class="copro-item"><span class="copro-name">Sophie ROUSSEL</span><span class="copro-solde solde-zero">0,00 €</span></div>
+          <div class="copro-item"><span class="copro-name">Caroline VARIN BERNARD</span><span class="copro-solde solde-zero">0,00 €</span></div>
+          <div class="copro-item"><span class="copro-name">BONNET / NARDOT</span><span class="copro-solde solde-zero">0,00 €</span></div>
+          <div class="copro-item"><span class="copro-name">Catherine DREUX</span><span class="copro-solde solde-zero">0,00 €</span></div>
+          <div class="copro-item"><span class="copro-name">Patrick ROUSSEL</span><span class="copro-solde solde-pos">+14,55 €</span></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE DASHBOARD CARE -->
+  <div id="carePage">
+    <div class="dash-header">
+      <h1 style="font-size:18px;">SDC ALTANA – 53 Boulevard de Pesaro</h1>
+      <p style="margin-top:2px;">Dashboard Care</p>
+    </div>
+    <!-- Communication pleine largeur -->
+    <div class="care-section" style="margin-bottom:24px;">
+      <div class="care-section-head" style="background:#f9fafb;border-bottom:none;">
+        <h2>📣 Envoyer une communication</h2>
+      </div>
+      <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;background:#f9fafb;">
+
+        <!-- Destinataires -->
+        <div style="background:white;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#26262C;margin-bottom:10px;">Destinataires</label>
+          <div class="comm-chips" style="align-items:center;">
+            <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>Tous les copropriétaires</button>
+            <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>Conseil syndical</button>
+            <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>Les locataires</button>
+            <div style="position:relative;flex:1;min-width:220px;" id="combobox-wrapper">
+              <div id="combobox-input" onclick="openCombobox()" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:38px;padding:5px 10px;border:1.5px solid #e5e7eb;border-radius:8px;cursor:text;background:white;transition:border 0.15s;">
+                <span id="combobox-placeholder" style="font-size:13px;color:#9ca3af;">Un copropriétaire…</span>
+                <input id="copro-search" type="text" placeholder="" oninput="filterCopros(this.value)" style="display:none;border:none;outline:none;font-size:13px;font-family:inherit;flex:1;min-width:80px;background:transparent;"/>
+              </div>
+              <div id="copro-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border:1.5px solid #4E49FC;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:50;overflow:hidden;">
+                <div id="copro-list" style="max-height:200px;overflow-y:auto;">
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="Guillaume LEBEE">Guillaume LEBEE</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="Stéphane &amp; V. WATTS">Stéphane &amp; V. WATTS</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="Benoît RIOU">Benoît RIOU</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="CHAGNY / SHEPELEVA">CHAGNY / SHEPELEVA</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="Monique THOMASSET">Monique THOMASSET</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="Sophie ROUSSEL">Sophie ROUSSEL</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="Caroline VARIN BERNARD">Caroline VARIN BERNARD</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="BONNET / NARDOT">BONNET / NARDOT</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="Catherine DREUX">Catherine DREUX</button>
+                  <button class="copro-option" onclick="selectCopro(this)" data-name="Patrick ROUSSEL">Patrick ROUSSEL</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canal -->
+        <div style="background:white;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#26262C;margin-bottom:10px;">Canal</label>
+          <div class="comm-chips">
+            <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>📰 Fil d'actualité</button>
+            <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>✉️ Mail</button>
+            <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>💬 SMS</button>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div style="background:white;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:#26262C;margin-bottom:10px;">Message</label>
+          <textarea class="comm-textarea" placeholder="Rédigez votre message ici…"></textarea>
+        </div>
+
+        <div class="comm-footer">
+          <button class="btn-pri" onclick="sendComm()">Envoyer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="care-grid">
+      <!-- COLONNE GAUCHE -->
+      <div>
+        <!-- Tâches -->
+        <div class="care-section">
+          <div class="care-section-head">
+            <h2>🎯 Tâches</h2>
+            <span class="see-all">+ Créer une tâche</span>
+          </div>
+          <div class="care-task">
+            <span class="care-task-flag">🚩</span>
+            <div class="care-task-body">
+              <div class="care-task-title">Saisir le premier relevé des compteurs</div>
+              <div class="care-task-date">📅 30 octobre 2024</div>
+            </div>
+          </div>
+          <div class="care-task">
+            <span class="care-task-flag">🚩</span>
+            <div class="care-task-body">
+              <div class="care-task-title">La période de préavis pour le contrat BOUVIER arrive à terme</div>
+              <div class="care-task-date">📅 1 avril 2025</div>
+            </div>
+          </div>
+          <div class="care-task">
+            <span class="care-task-flag">🚩</span>
+            <div class="care-task-body">
+              <div class="care-task-title">Générer l'appel de fonds du 01 avril 2025</div>
+              <div class="care-task-date">📅 1 avril 2025</div>
+            </div>
+          </div>
+          <div class="care-task">
+            <span class="care-task-flag">🚩</span>
+            <div class="care-task-body">
+              <div class="care-task-title">Saisir le relevé des compteurs de l'exercice terminé le 30 septembre 2025</div>
+              <div class="care-task-date">📅 30 octobre 2025</div>
+            </div>
+          </div>
+          <div class="care-task">
+            <span class="care-task-flag">🚩</span>
+            <div class="care-task-body">
+              <div class="care-task-title">Arrêter les comptes</div>
+              <div class="care-task-date normal">📅 16 janvier 2026 · Justine MOTTET</div>
+            </div>
+          </div>
+          <div class="care-task-more">Voir toutes les tâches</div>
+        </div>
+
+        <!-- Notes -->
+        <div class="care-section">
+          <div class="care-section-head">
+            <h2>📝 Notes</h2>
+            <span class="see-all">+ Créer une note</span>
+          </div>
+          <div class="care-note">
+            <div class="care-note-head">
+              <span class="care-note-title">Vérif de comptes – 17/02/2026</span>
+            </div>
+            <div class="care-note-meta">● Martina FORBES · 17/02/2026</div>
+            <div class="care-note-body"><strong>Présents :</strong> simon, ghislain, lena, shella, angela, martina<br><strong>Assurance.</strong> Ventilation n'avait pas été faite auparavant. …</div>
+            <div class="care-note-actions">Commenter · Voir plus ›</div>
+          </div>
+          <div class="care-note">
+            <div class="care-note-head">
+              <span class="care-note-title">Point CS – 03/02/2026</span>
+            </div>
+            <div class="care-note-meta">● Martina FORBES · 03/02/2026</div>
+            <div class="care-note-body"><strong>Demander le relevé de sinistralité.</strong><br>Assurance. Regarder en mars pour mise en concurrence.</div>
+            <div class="care-note-actions">Commenter · Voir plus ›</div>
+          </div>
+          <div class="care-note">
+            <div class="care-note-head">
+              <span class="care-note-title">Point CS – 11/12/2025</span>
+            </div>
+            <div class="care-note-meta">● Martina FORBES · 11/12/2025</div>
+            <div class="care-note-body">Li. Trou dans la SDB.<br>Relancer ACORUS dessus.</div>
+            <div class="care-note-actions">Commenter · Voir plus ›</div>
+          </div>
+          <div class="care-task-more">Voir tout</div>
+        </div>
+
+        <!-- Dossiers en cours -->
+        <div class="care-section">
+          <div class="care-section-head">
+            <h2>📁 Dossiers en cours</h2>
+            <span class="see-all">+ Créer un dossier</span>
+          </div>
+          <div class="care-dossier"><span style="color:#9ca3af">📁</span><span class="care-dossier-name">Impayés Coulibaly Traore</span></div>
+          <div class="care-dossier"><span style="color:#9ca3af">📁</span><span class="care-dossier-name">Impayés BAAZIZ</span></div>
+          <div class="care-dossier"><span style="color:#9ca3af">📁</span><span class="care-dossier-name">Réparation trou SDB LI</span><span class="care-prio care-prio-2">Prio 2</span></div>
+          <div class="care-dossier"><span style="color:#9ca3af">📁</span><span class="care-dossier-name">Demande geste commercial / diag termites 2024-25</span><span class="care-prio care-prio-2">Prio 2</span></div>
+          <div class="care-dossier"><span style="color:#9ca3af">📁</span><span class="care-dossier-name">Fosse ascenseur (cote nord) corrodée</span></div>
+          <div class="care-task-more">Voir tous les dossiers</div>
+        </div>
+      </div>
+
+      <!-- COLONNE DROITE -->
+      <div>
+        <div class="care-info-block">
+          <h4>Informations</h4>
+          <div class="care-info-row" style="color:#9ca3af;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">PCS</div>
+          <div class="care-info-row">Lena JACQ</div>
+          <div class="care-info-row"><a href="#"><span class="__cf_email__" data-cfemail="0468616a65616b686d726d6176446369656d682a676b69">[email&#160;protected]</span></a></div>
+          <div class="care-info-row">+33 6 19 56 75 00</div>
+          <div class="care-info-row" style="color:#9ca3af;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin: 12px 0 6px;">Adresse</div>
+          <div class="care-info-row">53 Boulevard de Pesaro, 92000 Nanterre, FRANCE</div>
+          <div class="care-info-row" style="color:#9ca3af;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin: 12px 0 6px;">Exercice</div>
+          <div class="care-info-row">01 octobre – 30 septembre</div>
+          <div class="care-info-row" style="color:#9ca3af;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin: 12px 0 6px;">Budget</div>
+          <div class="care-info-row">124 339,35 € / 236 983,00 € (52.47%)</div>
+          <div class="care-info-row" style="color:#9ca3af;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin: 12px 0 6px;">Conseil syndical</div>
+          <div class="care-cs-item">Ghislain VERDONCK</div>
+          <div class="care-cs-item">Lena JACQ</div>
+          <div class="care-cs-item">Aurélie BEAUDELOT</div>
+          <div class="care-cs-item">Younès HOUNACI</div>
+        </div>
+        <div class="care-lia">
+          <h4>Lia</h4>
+          <p>Cherchez une information dans un document en sélectionnant le document concerné et en posant votre question.</p>
+          <button class="care-lia-btn">🤖 C'est parti !</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE MESSAGE -->
+  <div id="messagePage">
+    <button class="msg-back" onclick="closePage('message')">← Retour au tableau de bord</button>
+    <div class="msg-header">
+      <h2>Nous poser une question</h2>
+      <p>Votre gestionnaire vous répondra dans les meilleurs délais.</p>
+    </div>
+    <div class="msg-layout">
+      <div class="msg-form">
+        <div class="form-group">
+          <label>Votre adresse email</label>
+          <input type="email" value="sophie.roussel@email.fr"/>
+        </div>
+        <div class="form-group">
+          <label>Objet du message</label>
+          <input type="text" placeholder="Ex : Question sur les travaux votés en AG..."/>
+        </div>
+        <div class="form-group">
+          <label>Votre message</label>
+          <textarea placeholder="Décrivez votre question en détail..."></textarea>
+          <p class="form-hint">Conseil : indiquez les références de documents ou les dates concernées si pertinent.</p>
+        </div>
+        <div class="form-group">
+          <label>Pièces jointes (optionnel)</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <button class="btn-sec">📎 Ajouter un fichier</button>
+            <button class="btn-pri" onclick="closePage('message')">Envoyer le message</button>
+          </div>
+        </div>
+      </div>
+      <div class="msg-sidebar">
+        <div class="sidebar-block">
+          <h4>Mes 5 dernières demandes</h4>
+          <div class="demand-card">
+            <div class="demand-card-top"><span class="badge badge-en-cours">En cours</span><span class="date-label">10 mars</span></div>
+            <p class="demand-card-title">Fuite parking souterrain</p>
+            <p class="demand-card-sub">Dégât des eaux – Bât. B</p>
+          </div>
+          <div class="demand-card">
+            <div class="demand-card-top"><span class="badge badge-resolu">Résolu</span><span class="date-label">2 mars</span></div>
+            <p class="demand-card-title">Question appel de fonds Q1</p>
+            <p class="demand-card-sub">Message écrit</p>
+          </div>
+          <div class="demand-card">
+            <div class="demand-card-top"><span class="badge badge-resolu">Résolu</span><span class="date-label">18 fév.</span></div>
+            <p class="demand-card-title">AG extraordinaire – convocation</p>
+            <p class="demand-card-sub">Message écrit</p>
+          </div>
+          <div class="demand-card">
+            <div class="demand-card-top"><span class="badge badge-en-cours">En cours</span><span class="date-label">5 fév.</span></div>
+            <p class="demand-card-title">Remplacement portail entrée</p>
+            <p class="demand-card-sub">Incident signalé</p>
+          </div>
+          <div class="demand-card">
+            <div class="demand-card-top"><span class="badge badge-resolu">Résolu</span><span class="date-label">20 jan.</span></div>
+            <p class="demand-card-title">Impayés copropriétaire SCI FBI</p>
+            <p class="demand-card-sub">Message écrit</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE INCIDENT -->
+  <div id="incidentPage" style="display:none;flex-direction:column;">
+    <button class="msg-back" onclick="closePage('incident')">← Retour au tableau de bord</button>
+    <div style="padding-bottom:20px;border-bottom:1px solid #e5e7eb;margin-bottom:24px;">
+      <h1 style="font-size:22px;font-weight:700;color:#26262C;">Remonter un incident</h1>
+    </div>
+    <div style="display:flex;gap:40px;align-items:flex-start;">
+    <div class="incident-stepper">
+      <div class="s-item"><div class="s-dot active" id="ps1">1</div><span class="s-label" id="pl1">Type d'incident</span></div>
+      <div class="s-item"><div class="s-dot pending" id="ps2">2</div><span class="s-label pending" id="pl2">Localisation</span></div>
+      <div class="s-item"><div class="s-dot pending" id="ps3">3</div><span class="s-label pending" id="pl3">Photos</span></div>
+      <div class="s-item"><div class="s-dot pending" id="ps4">4</div><span class="s-label pending" id="pl4">Description</span></div>
+      <div class="s-item"><div class="s-dot pending" id="ps5">✓</div><span class="s-label pending" id="pl5">Incident envoyé</span></div>
+    </div>
+    <div class="incident-content">
+
+      <div class="incident-step active" id="istep-1">
+        <h3>Type d'incident</h3>
+        <div class="sinistre-grid">
+          <div class="s-card" onclick="selectSinistre(this)"><div class="s-emoji">💧</div><div class="s-lbl">Fuite / Dégât des eaux</div></div>
+          <div class="s-card" onclick="selectSinistre(this)"><div class="s-emoji">🔨</div><div class="s-lbl">Vandalisme ou vol</div></div>
+          <div class="s-card" onclick="selectSinistre(this)"><div class="s-emoji">🌪️</div><div class="s-lbl">Catastrophe naturelle</div></div>
+          <div class="s-card" onclick="selectSinistre(this)"><div class="s-emoji">🔥</div><div class="s-lbl">Incendie</div></div>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:flex-end;max-width:620px;">
+          <button class="btn-pri" id="btnNext1" disabled onclick="goStep(2)">Suivant →</button>
+        </div>
+      </div>
+
+      <div class="incident-step" id="istep-2">
+        <h3>D'où semble provenir la fuite ?</h3>
+        <div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+          <button class="loc-btn" onclick="selectLoc(this)">Des parties communes</button>
+          <button class="loc-btn" onclick="selectLoc(this)">D'un appartement</button>
+          <button class="loc-btn" onclick="selectLoc(this)">Je ne sais pas</button>
+        </div>
+        <p style="font-size:12px;color:#6b7280;font-style:italic;">Parties communes : hall d'entrée, cage d'escalier, ascenseur, combles, toiture, couloir, local poubelle…</p>
+        <div id="loc-pc" style="display:none;margin-top:28px;padding-top:28px;border-top:1px solid #f0f0f0;">
+          <h3>Quelles parties communes sont touchées ?</h3>
+          <p style="font-size:12px;color:#6b7280;font-style:italic;margin-bottom:12px;">Laissez vide si aucune n'est concernée.</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label class="chk-item"><input type="checkbox" onchange="onCheckPC()"/> Hall d'entrée</label>
+            <label class="chk-item"><input type="checkbox" onchange="onCheckPC()"/> Cage d'escalier</label>
+            <label class="chk-item"><input type="checkbox" onchange="onCheckPC()"/> Ascenseur</label>
+            <label class="chk-item"><input type="checkbox" onchange="onCheckPC()"/> Couloir</label>
+            <label class="chk-item"><input type="checkbox" onchange="onCheckPC()"/> Combles / Toiture</label>
+            <label class="chk-item"><input type="checkbox" onchange="onCheckPC()"/> Local poubelle</label>
+            <label class="chk-item"><input type="checkbox" onchange="onCheckPC()"/> Autre</label>
+          </div>
+        </div>
+        <div id="loc-bat" style="display:none;margin-top:28px;padding-top:28px;border-top:1px solid #f0f0f0;">
+          <h3>Quel bâtiment est concerné ?</h3>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;">
+            <button class="loc-btn" onclick="selectBat(this)">Bâtiment A</button>
+            <button class="loc-btn" onclick="selectBat(this)">Bâtiment B</button>
+            <button class="loc-btn" onclick="selectBat(this)">Bâtiment C</button>
+            <button class="loc-btn" onclick="selectBat(this)">Je ne sais pas</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:28px;max-width:620px;">
+          <button class="btn-sec" onclick="goStep(1)">← Retour</button>
+          <button class="btn-pri" id="btnNext2" disabled onclick="goStep(3)">Continuer →</button>
+        </div>
+      </div>
+
+      <div class="incident-step" id="istep-3">
+        <h3>Photos de l'incident</h3>
+        <div class="upload-zone" id="uploadZone" onclick="simulateUpload()">
+          <div style="font-size:32px">📷</div>
+          <p><strong>Cliquez pour ajouter des photos</strong></p>
+          <p style="font-size:12px;margin-top:4px;">JPG, PNG – 10 Mo max par photo</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;max-width:480px;">
+          <button class="btn-sec" onclick="goStep(2)">← Retour</button>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <span class="skip-link" onclick="goStep(4)">Passer cette étape →</span>
+            <button class="btn-pri" onclick="goStep(4)">Suivant →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="incident-step" id="istep-4">
+        <h3>Description de l'incident</h3>
+        <div style="max-width:480px;">
+          <div class="form-group"><label>Décrivez l'incident</label><textarea id="desc-sinistre" style="min-height:140px;" placeholder="Ex : Fuite visible au plafond depuis ce matin…"></textarea></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <button class="btn-sec" onclick="goStep(3)">← Retour</button>
+            <button class="btn-pri" onclick="goRecap()">Suivant →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="incident-step" id="istep-recap">
+        <h3>Récapitulatif</h3>
+        <div style="max-width:520px;display:flex;flex-direction:column;gap:12px;margin-top:4px;">
+          <div class="recap-block">
+            <div class="recap-label">Type d'incident</div>
+            <div class="recap-value" id="recap-type">—</div>
+          </div>
+          <div class="recap-block">
+            <div class="recap-label">Localisation</div>
+            <div class="recap-value" id="recap-loc">—</div>
+          </div>
+          <div class="recap-block">
+            <div class="recap-label">Photos</div>
+            <div class="recap-value" id="recap-photos">Aucune photo ajoutée</div>
+          </div>
+          <div class="recap-block">
+            <div class="recap-label">Description</div>
+            <div class="recap-value" id="recap-desc">—</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px;max-width:520px;">
+          <button class="btn-sec" onclick="goStep(4)">← Retour</button>
+          <button class="btn-pri" onclick="goStep(5)">Envoyer →</button>
+        </div>
+      </div>
+
+      <div class="incident-step" id="istep-5">
+        <div style="text-align:center;padding:40px 20px;max-width:480px;">
+          <div style="font-size:52px;margin-bottom:16px;">✅</div>
+          <h3 style="margin-bottom:12px;">Incident transmis !</h3>
+          <p style="font-size:14px;color:#6b7280;line-height:1.6;">Votre signalement a bien été envoyé à Matera. Un e-mail de suivi vous sera adressé dès que votre gestionnaire aura ouvert le dossier.</p>
+          <button class="btn-pri" style="margin-top:24px;" onclick="closePage('incident')">Retour au tableau de bord</button>
+        </div>
+      </div>
+
+    </div><!-- fin incident-content -->
+    </div><!-- fin layout deux colonnes -->
+  </div><!-- fin incidentPage -->
+
+  <!-- PAGE DOSSIER -->
+  <div id="dossierPage">
+    <button class="msg-back" onclick="closeDossier()">← Retour au tableau de bord</button>
+
+    <div class="dossier-header" style="display:flex;align-items:flex-start;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #e5e7eb;margin-bottom:24px;">
+      <div>
+        <h1>Dégâts des eaux – escalier Bât. B</h1>
+        <span class="dossier-tag">💧 Dégâts des eaux</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;">
+        <button class="btn-sec" style="font-size:13px;">Modifier</button>
+        <button class="btn-pri" style="font-size:13px;background:#B03091;" onmouseover="this.style.background='#8f2577'" onmouseout="this.style.background='#B03091'" onclick="openModalCommuniquer()">Communiquer</button>
+      </div>
+    </div>
+
+    <div class="dossier-layout">
+      <!-- COLONNE PRINCIPALE -->
+      <div>
+
+        <!-- Aperçu -->
+        <div class="dossier-section">
+          <div class="dossier-section-head"><h3>Aperçu</h3><div class="statut-badge"><span class="statut-dot"></span>En cours</div></div>
+          <div class="dossier-section-body">
+            <div class="apercu-row">Date de création : <span>21/01/2026</span></div>
+            <div class="apercu-row">Localisation : <span>Escalier – Bâtiment B</span></div>
+            <div class="apercu-row">Signalé par : <span>Sophie ROUSSEL</span></div>
+            <div class="apercu-row">Assurance : <span>AXA – contrat n° 98732-B</span></div>
+            <div class="apercu-row">Prestataire : <span>RÉNOV+ – intervention 29/01/2026</span></div>
+          </div>
+        </div>
+
+        <!-- Actions réalisées -->
+        <div class="dossier-section">
+          <div class="dossier-section-head"><h3>Actions réalisées</h3></div>
+          <div class="dossier-section-body">
+            <div class="actions-list">
+              <div class="apercu-row">Installation d'une bâche provisoire le 21/01/2026 par la société RÉNOV+</div>
+              <div class="apercu-row">Déclaration de sinistre transmise à AXA le 22/01/2026</div>
+              <div class="apercu-row">Accès au palier Bât. B condamné temporairement</div>
+              <div class="apercu-row">Intervention du prestataire planifiée au 29/01/2026</div>
+            </div>
+            <span class="voir-plus">Voir plus ↓</span>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="dossier-section">
+          <div class="dossier-section-head"><h3>Suivi du dossier</h3></div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot done">✓</div></div>
+              <div class="tl-body">
+                <div class="tl-title">Remontée de l'incident</div>
+                <div class="tl-meta">21 jan. 2026</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot done">✓</div></div>
+              <div class="tl-body">
+                <div class="tl-title">Création du dossier de suivi</div>
+                <div class="tl-meta">21 jan. 2026</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot done">✓</div></div>
+              <div class="tl-body">
+                <div class="tl-title">Déclaration à l'assurance</div>
+                <div class="tl-meta">22 jan. 2026 · Assurance : AXA</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot done">✓</div></div>
+              <div class="tl-body">
+                <div class="tl-title">Recherche de prestataire</div>
+                <div class="tl-meta">23 jan. 2026 · Fournisseur retenu : RÉNOV+</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot active">5</div></div>
+              <div class="tl-body">
+                <div class="tl-title">Intervention du prestataire</div>
+                <div class="tl-meta">29 jan. 2026</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot pending">6</div></div>
+              <div class="tl-body">
+                <div class="tl-title tl-title pending">Constat et rapport</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot-wrap"><div class="tl-dot pending">✓</div></div>
+              <div class="tl-body">
+                <div class="tl-title tl-title pending">Dossier clôturé</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="dossier-section">
+          <div class="dossier-section-head"><h3>Documents</h3></div>
+          <div class="dossier-section-body">
+            <div class="doc-item">
+              <span class="doc-badge">PDF</span>
+              <span class="doc-name">Déclaration à l'assurance AXA</span>
+            </div>
+            <div class="doc-item">
+              <span class="doc-badge">PDF</span>
+              <span class="doc-name">Devis RÉNOV+ – intervention escalier</span>
+            </div>
+            <div class="doc-item">
+              <span class="doc-badge">PDF</span>
+              <span class="doc-name">Expertise assurance – rapport préliminaire</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="dossier-section">
+          <div class="dossier-section-head"><h3 style="display:flex;align-items:center;gap:6px;">✦ Questions fréquentes</h3></div>
+          <div class="dossier-section-body">
+            <div class="faq-item">Quelle est la prochaine étape ?</div>
+            <div class="faq-item">L'intervention a-t-elle eu lieu ?</div>
+            <div class="faq-item">Combien coûtent les réparations ?</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SIDEBAR -->
+      <div>
+        <!-- Résumé IA -->
+        <div class="dossier-sidebar-block">
+          <h4 style="display:flex;align-items:center;gap:6px;">✦ Résumé du dossier</h4>
+          <div class="ia-box" onclick="generateResume(this)">
+            <span id="ia-text">Générer un résumé du dossier</span>
+          </div>
+        </div>
+
+        <!-- Intervenants -->
+        <div class="dossier-sidebar-block">
+          <h4 style="display:flex;align-items:center;justify-content:space-between;">Photos <span style="font-size:11px;color:#6b7280;font-weight:400;">2 photos</span></h4>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <div style="border-radius:6px;overflow:hidden;aspect-ratio:1;"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2M4YmZiMCIvPgogIDxyZWN0IHg9IjAiIHk9IjE0MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzllOTQ4OCIvPgogIDxyZWN0IHg9IjAiIHk9IjE0MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSI0IiBmaWxsPSIjN2E3MDYwIi8+CiAgPHJlY3QgeD0iMCIgeT0iMTEwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjYjVhYTlhIi8+CiAgPHJlY3QgeD0iMCIgeT0iMTEwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjMiIGZpbGw9IiM3YTcwNjAiLz4KICA8cmVjdCB4PSIwIiB5PSI4MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjYjVhYTlhIi8+CiAgPHJlY3QgeD0iMCIgeT0iODAiIHdpZHRoPSI4MCIgaGVpZ2h0PSIzIiBmaWxsPSIjN2E3MDYwIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSI4MiIgZmlsbD0iI2Q0YzliOCIvPgogIDxwb2x5bGluZSBwb2ludHM9IjYwLDAgNjUsMTggNTgsMzUgNzAsNTUgNjIsNzUiIHN0cm9rZT0iIzdhNmE1NSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPHBvbHlsaW5lIHBvaW50cz0iMTEwLDUgMTE1LDIyIDEwOCw0MCIgc3Ryb2tlPSIjN2E2YTU1IiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPgogIDxlbGxpcHNlIGN4PSI2NSIgY3k9IjYwIiByeD0iMzAiIHJ5PSIxOCIgZmlsbD0iI2IwOWM4MCIgb3BhY2l0eT0iMC41Ii8+CiAgPGVsbGlwc2UgY3g9IjY1IiBjeT0iNjIiIHJ4PSIyMCIgcnk9IjEyIiBmaWxsPSIjOWE4ODcwIiBvcGFjaXR5PSIwLjQiLz4KICA8cGF0aCBkPSJNNTgsMzUgUTU2LDUwIDU1LDc1IFE1NCw5NSA1NiwxMTAiIHN0cm9rZT0iIzhhYjBjOCIgc3Ryb2tlLXdpZHRoPSIyLjUiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNyIvPgogIDxwYXRoIGQ9Ik02OCw0MCBRNjcsNTggNjYsODAgUTY1LDEwMCA2NywxMTUiIHN0cm9rZT0iIzhhYjBjOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNSIvPgogIDxwYXRoIGQ9Ik0xMTIsMjIgUTExMCwzOCAxMDksNTUiIHN0cm9rZT0iIzhhYjBjOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNSIvPgogIDxlbGxpcHNlIGN4PSI2MiIgY3k9IjE0MyIgcng9IjIyIiByeT0iNSIgZmlsbD0iIzdhYWZjOCIgb3BhY2l0eT0iMC41Ii8+CiAgPGVsbGlwc2UgY3g9IjYyIiBjeT0iMTQzIiByeD0iMTQiIHJ5PSIzIiBmaWxsPSIjYWFkNGU4IiBvcGFjaXR5PSIwLjMiLz4KPC9zdmc+" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>
+            <div style="border-radius:6px;overflow:hidden;aspect-ratio:1;"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2NmYzViNSIvPgogIDxyZWN0IHg9IjAiIHk9IjE1NSIgd2lkdGg9IjIwMCIgaGVpZ2h0PSI0NSIgZmlsbD0iI2EwOTU4NSIvPgogIDxyZWN0IHg9IjAiIHk9IjE1NSIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIzIiBmaWxsPSIjN2E3MDYwIi8+CiAgPGxpbmUgeDE9IjAiIHkxPSIxNjgiIHgyPSIyMDAiIHkyPSIxNjgiIHN0cm9rZT0iIzhhODA3MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGxpbmUgeDE9IjAiIHkxPSIxODEiIHgyPSIyMDAiIHkyPSIxODEiIHN0cm9rZT0iIzhhODA3MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGxpbmUgeDE9IjUwIiB5MT0iMTU1IiB4Mj0iNTAiIHkyPSIyMDAiIHN0cm9rZT0iIzhhODA3MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGxpbmUgeDE9IjEwMCIgeTE9IjE1NSIgeDI9IjEwMCIgeTI9IjIwMCIgc3Ryb2tlPSIjOGE4MDcwIiBzdHJva2Utd2lkdGg9IjEiLz4KICA8bGluZSB4MT0iMTUwIiB5MT0iMTU1IiB4Mj0iMTUwIiB5Mj0iMjAwIiBzdHJva2U9IiM4YTgwNzAiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxlbGxpcHNlIGN4PSIxMDAiIGN5PSI5MCIgcng9IjcwIiByeT0iNzUiIGZpbGw9IiNhODk4N2UiIG9wYWNpdHk9IjAuNiIvPgogIDxlbGxpcHNlIGN4PSIxMDAiIGN5PSI5NSIgcng9IjUwIiByeT0iNTUiIGZpbGw9IiM5Njg2NmMiIG9wYWNpdHk9IjAuNSIvPgogIDxlbGxpcHNlIGN4PSIxMDAiIGN5PSIxMDAiIHJ4PSIzMCIgcnk9IjM1IiBmaWxsPSIjN2E2YTUyIiBvcGFjaXR5PSIwLjQiLz4KICA8cGF0aCBkPSJNNzAsNjAgTDgwLDU1IEw4NSw2NSBMNzUsNzAgWiIgZmlsbD0iI2U4ZGRkMCIgc3Ryb2tlPSIjYjBhMDkwIiBzdHJva2Utd2lkdGg9IjEiLz4KICA8cGF0aCBkPSJNMTEwLDQ1IEwxMjIsNDIgTDEyNSw1NCBMMTEzLDU2IFoiIGZpbGw9IiNlOGRkZDAiIHN0cm9rZT0iI2IwYTA5MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHBhdGggZD0iTTg1LDgwIEw5Myw3NiBMOTYsODUgTDg4LDg4IFoiIGZpbGw9IiNlOGRkZDAiIHN0cm9rZT0iI2IwYTA5MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHBhdGggZD0iTTU1LDkwIEw2Myw4NyBMNjUsOTcgTDU3LDk5IFoiIGZpbGw9IiNlOGRkZDAiIHN0cm9rZT0iI2IwYTA5MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHBhdGggZD0iTTg1LDMwIFE4Myw1NSA4Miw5MCBRODEsMTIwIDgzLDE1NSIgc3Ryb2tlPSIjN2FhZmM4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgogIDxwYXRoIGQ9Ik0xMDgsMjUgUTEwNiw1MCAxMDUsODAgUTEwNCwxMTUgMTA2LDE1NSIgc3Ryb2tlPSIjN2FhZmM4IiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iMC41Ii8+CiAgPHBhdGggZD0iTTEzMCw0MCBRMTI4LDY1IDEyNywxMDAiIHN0cm9rZT0iIzdhYWZjOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNCIvPgogIDxlbGxpcHNlIGN4PSIzMCIgY3k9IjE1MCIgcng9IjIwIiByeT0iOCIgZmlsbD0iIzZhN2E1YSIgb3BhY2l0eT0iMC4zIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjE0OCIgcng9IjE4IiByeT0iNyIgZmlsbD0iIzZhN2E1YSIgb3BhY2l0eT0iMC4zIi8+CiAgPGVsbGlwc2UgY3g9Ijk1IiBjeT0iMTU3IiByeD0iMjgiIHJ5PSI0IiBmaWxsPSIjN2FhZmM4IiBvcGFjaXR5PSIwLjQiLz4KPC9zdmc+" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>
+          </div>
+        </div>
+
+        <!-- Intervenants -->
+        <div class="dossier-sidebar-block">
+          <h4>Intervenants</h4>
+          <div class="contact-bloc">
+            <div class="contact-av" style="background:#4E49FC;">F</div>
+            <div>
+              <div class="contact-name">Fanny</div>
+              <div class="contact-role">Gestionnaire Matera</div>
+            </div>
+          </div>
+          <div class="contact-bloc">
+            <div class="contact-av" style="background:#059669;">R+</div>
+            <div>
+              <div class="contact-name">RÉNOV+</div>
+              <div class="contact-role">Prestataire – plomberie</div>
+            </div>
+          </div>
+          <div class="contact-bloc">
+            <div class="contact-av" style="background:#f59e0b;">AXA</div>
+            <div>
+              <div class="contact-name">AXA Assurances</div>
+              <div class="contact-role">Assureur – contrat collectif</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="dossier-sidebar-block">
+          <h4 style="margin-bottom:4px;">🔔 Notifications</h4>
+          <p style="font-size:12px;color:#6b7280;margin-bottom:14px;">Être notifié des mises à jour de ce dossier</p>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:13px;color:#374151;">✉️ Mail</span>
+              <div class="toggle-track on" id="notif-mail" onclick="toggleNotif(this)"><div class="toggle-thumb"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:13px;color:#374151;">💬 SMS</span>
+              <div class="toggle-track" id="notif-sms" onclick="toggleNotif(this)"><div class="toggle-thumb"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE MES DEMANDES -->
+  <div id="mesDemandesPage">
+    <div style="padding-bottom:20px;border-bottom:1px solid #e5e7eb;margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;">
+      <div>
+        <h1 style="font-size:22px;font-weight:700;color:#26262C;">Mes demandes</h1>
+        <p style="font-size:14px;color:#6b7280;margin-top:2px;">Vos incidents signalés et questions envoyées au gestionnaire</p>
+      </div>
+    </div>
+
+    <!-- Filtres -->
+    <div style="display:flex;gap:8px;margin-bottom:16px;max-width:780px;">
+      <button class="fil-filter active" onclick="toggleDemandeFilter(this)">Toutes</button>
+      <button class="fil-filter" onclick="toggleDemandeFilter(this)">Incidents</button>
+      <button class="fil-filter" onclick="toggleDemandeFilter(this)">Questions</button>
+    </div>
+
+    <div class="demandes-list" id="demandes-list">
+      <!-- Incident en cours -->
+      <div class="demande-row" data-type="incident" onclick="openDossier()">
+        <div class="demande-icon" style="background:#fee2e2;">🚨</div>
+        <div class="demande-body">
+          <div class="demande-title">Dégât des eaux – escalier Bât. B</div>
+          <div class="demande-sub">Incident · Signalé le 21 jan. 2026</div>
+        </div>
+        <div class="demande-meta">
+          <span class="demande-date">21 jan. 2026</span>
+          <span class="dossier-status en-cours">En cours</span>
+        </div>
+      </div>
+      <div class="demande-row" data-type="question" onclick="openQuestionPage()" style="cursor:pointer;">
+        <div class="demande-icon" style="background:#dbeafe;">✉️</div>
+        <div class="demande-body">
+          <div class="demande-title">Question appel de fonds Q1 2026</div>
+          <div class="demande-sub">Question · Envoyée le 2 mars 2026</div>
+        </div>
+        <div class="demande-meta">
+          <span class="demande-date">2 mars 2026</span>
+          <span class="dossier-status en-cours">En cours</span>
+        </div>
+      </div>
+      <div class="demande-row" data-type="question" onclick="openQuestionAGPage()" style="cursor:pointer;">
+        <div class="demande-icon" style="background:#dbeafe;">✉️</div>
+        <div class="demande-body">
+          <div class="demande-title">AG extraordinaire – convocation</div>
+          <div class="demande-sub">Question · Envoyée le 18 fév. 2026</div>
+        </div>
+        <div class="demande-meta">
+          <span class="demande-date">18 fév. 2026</span>
+          <span class="dossier-status termine">Résolu</span>
+        </div>
+      </div>
+      <!-- Incident résolu -->
+      <div class="demande-row" data-type="incident">
+        <div class="demande-icon" style="background:#fee2e2;">🚨</div>
+        <div class="demande-body">
+          <div class="demande-title">Remplacement portail entrée</div>
+          <div class="demande-sub">Incident · Signalé le 5 fév. 2026</div>
+        </div>
+        <div class="demande-meta">
+          <span class="demande-date">5 fév. 2026</span>
+          <span class="dossier-status en-cours">En cours</span>
+        </div>
+      </div>
+      <!-- Question résolue -->
+      <div class="demande-row" data-type="question">
+        <div class="demande-icon" style="background:#dbeafe;">✉️</div>
+        <div class="demande-body">
+          <div class="demande-title">Impayés copropriétaire SCI FBI</div>
+          <div class="demande-sub">Question · Envoyée le 20 jan. 2026</div>
+        </div>
+        <div class="demande-meta">
+          <span class="demande-date">20 jan. 2026</span>
+          <span class="dossier-status termine">Résolu</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE QUESTION -->
+  <div id="questionPage" style="display:none;">
+    <button class="msg-back" onclick="closeQuestionPage()">← Retour à mes demandes</button>
+    <div style="padding-bottom:20px;border-bottom:1px solid #e5e7eb;margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;">
+      <div>
+        <h1 style="font-size:22px;font-weight:700;color:#26262C;">Question appel de fonds Q1 2026</h1>
+        <p style="font-size:14px;color:#6b7280;margin-top:4px;">Question envoyée le 2 mars 2026</p>
+      </div>
+      <span class="dossier-status en-cours" style="margin-top:6px;">En cours</span>
+    </div>
+
+    <div class="question-layout">
+      <!-- COLONNE PRINCIPALE : échanges -->
+      <div>
+        <div style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:16px;">
+          <h3 style="font-size:14px;font-weight:700;color:#26262C;margin-bottom:20px;">Échanges</h3>
+          <div class="echanges-list">
+
+            <!-- Message copro -->
+            <div class="echange-item copro">
+              <div class="echange-av" style="background:#EBEBFF;color:#4E49FC;">SR</div>
+              <div>
+                <div class="echange-name" style="text-align:right;">Sophie ROUSSEL</div>
+                <div class="echange-bubble">
+                  <div class="echange-text">Bonjour, j'aimerais avoir des informations concernant l'appel de fonds du 1er trimestre 2026. J'ai reçu un montant de 450 € mais je ne comprends pas la répartition entre les différents postes de charges. Pouvez-vous m'expliquer le détail ?</div>
+                  <div class="echange-time">2 mars 2026 · 09h14</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Réponse gestionnaire -->
+            <div class="echange-item gestionnaire">
+              <div class="echange-av" style="background:#4E49FC;color:white;">F</div>
+              <div>
+                <div class="echange-name">Fanny · Gestionnaire Matera</div>
+                <div class="echange-bubble">
+                  <div class="echange-text">Bonjour Sophie, merci pour votre question. L'appel de fonds Q1 2026 de 450 € se décompose comme suit :<br><br>• Charges courantes (entretien, eau, électricité parties communes) : <strong>280 €</strong><br>• Provision travaux (réfection balcons votée en AG) : <strong>120 €</strong>• Assurance copropriété : <strong>50 €</strong><br><br>Ce montant est calculé selon vos tantièmes (128/1000). N'hésitez pas si vous avez d'autres questions.</div>
+                  <div class="echange-time">2 mars 2026 · 14h37</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Réponse copro -->
+            <div class="echange-item copro">
+              <div class="echange-av" style="background:#EBEBFF;color:#4E49FC;">SR</div>
+              <div>
+                <div class="echange-name" style="text-align:right;">Sophie ROUSSEL</div>
+                <div class="echange-bubble">
+                  <div class="echange-text">Merci pour ces précisions, c'est très clair. Je vais procéder au règlement par virement cette semaine.</div>
+                  <div class="echange-time">3 mars 2026 · 10h02</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clôture gestionnaire -->
+            <div class="echange-item gestionnaire">
+              <div class="echange-av" style="background:#4E49FC;color:white;">F</div>
+              <div>
+                <div class="echange-name">Fanny · Gestionnaire Matera</div>
+                <div class="echange-bubble">
+                  <div class="echange-text">Parfait, nous avons bien reçu votre virement. La demande est désormais clôturée. Bonne journée !</div>
+                  <div class="echange-time">5 mars 2026 · 11h20</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Nouveau commentaire -->
+        <div class="new-comment">
+          <textarea placeholder="Ajouter un commentaire ou une précision…" id="question-comment"></textarea>
+          <div class="new-comment-footer">
+            <button class="btn-pri" onclick="sendQuestionComment()" style="font-size:13px;">Envoyer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR : infos clés -->
+      <div>
+        <div class="dossier-sidebar-block">
+          <h4>Informations</h4>
+          <div style="display:flex;flex-direction:column;gap:0;">
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Type</span><span>Question</span></div>
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Statut</span><span style="color:#4E49FC;font-weight:600;">En cours</span></div>
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Envoyée le</span><span>2 mars 2026</span></div>
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Mise à jour le</span><span>5 mars 2026</span></div>
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Référence</span><span style="font-size:11.5px;">#Q-2026-031</span></div>
+          </div>
+        </div>
+        <div class="dossier-sidebar-block">
+          <h4>Gestionnaire</h4>
+          <div class="contact-bloc" style="border:none;padding:0;">
+            <div class="contact-av" style="background:#4E49FC;">F</div>
+            <div>
+              <div class="contact-name">Fanny</div>
+              <div class="contact-role">Gestionnaire Matera</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE QUESTION AG -->
+  <div id="questionAGPage" style="display:none;">
+    <button class="msg-back" onclick="closeQuestionAGPage()">← Retour à mes demandes</button>
+    <div style="padding-bottom:20px;border-bottom:1px solid #e5e7eb;margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;">
+      <div>
+        <h1 style="font-size:22px;font-weight:700;color:#26262C;">AG extraordinaire – convocation</h1>
+        <p style="font-size:14px;color:#6b7280;margin-top:4px;">Question envoyée le 18 fév. 2026</p>
+      </div>
+      <span class="dossier-status termine" style="margin-top:6px;">Résolu</span>
+    </div>
+
+    <div class="question-layout">
+      <div>
+        <div style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:16px;">
+          <h3 style="font-size:14px;font-weight:700;color:#26262C;margin-bottom:20px;">Échanges</h3>
+          <div class="echanges-list">
+
+            <div class="echange-item copro">
+              <div class="echange-av" style="background:#EBEBFF;color:#4E49FC;">SR</div>
+              <div>
+                <div class="echange-name" style="text-align:right;">Sophie ROUSSEL</div>
+                <div class="echange-bubble">
+                  <div class="echange-text">Bonjour, j'ai entendu parler d'une AG extraordinaire qui serait convoquée prochainement. Pouvez-vous me confirmer la date et me préciser l'ordre du jour ?</div>
+                  <div class="echange-time">18 fév. 2026 · 10h32</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="echange-item gestionnaire">
+              <div class="echange-av" style="background:#4E49FC;color:white;">F</div>
+              <div>
+                <div class="echange-name">Fanny · Gestionnaire Matera</div>
+                <div class="echange-bubble">
+                  <div class="echange-text">Bonjour Sophie, en effet une AG extraordinaire est prévue le <strong>12 mars 2026 à 18h30</strong> en salle polyvalente du rez-de-chaussée.<br><br>L'ordre du jour portera sur :<br>• Validation du devis de réfection des balcons (RÉNOV+ – 38 400 € TTC)<br>• Vote sur la constitution d'une provision spéciale travaux<br><br>La convocation officielle avec les documents sera envoyée par courrier recommandé dans les prochains jours.</div>
+                  <div class="echange-time">18 fév. 2026 · 15h08</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="echange-item copro">
+              <div class="echange-av" style="background:#EBEBFF;color:#4E49FC;">SR</div>
+              <div>
+                <div class="echange-name" style="text-align:right;">Sophie ROUSSEL</div>
+                <div class="echange-bubble">
+                  <div class="echange-text">Merci pour ces informations. Je serai présente. Est-il possible de recevoir les documents à l'avance par email ?</div>
+                  <div class="echange-time">19 fév. 2026 · 09h15</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="echange-item gestionnaire">
+              <div class="echange-av" style="background:#4E49FC;color:white;">F</div>
+              <div>
+                <div class="echange-name">Fanny · Gestionnaire Matera</div>
+                <div class="echange-bubble">
+                  <div class="echange-text">Bien sûr, je vous transmets les documents dès qu'ils sont finalisés. La convocation complète sera disponible dans votre espace Documents d'ici 48h. Cette demande est désormais clôturée.</div>
+                  <div class="echange-time">19 fév. 2026 · 11h44</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Message clôturé -->
+        <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:16px;">🔒</span>
+          <span style="font-size:13px;color:#6b7280;">Cette demande est clôturée. Il n'est plus possible d'ajouter un commentaire.</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="dossier-sidebar-block">
+          <h4>Informations</h4>
+          <div style="display:flex;flex-direction:column;gap:0;">
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Type</span><span>Question</span></div>
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Statut</span><span style="color:#16a34a;font-weight:600;">Résolu</span></div>
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Envoyée le</span><span>18 fév. 2026</span></div>
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Clôturée le</span><span>19 fév. 2026</span></div>
+            <div class="sidebar-info-row"><span class="sidebar-info-label">Référence</span><span style="font-size:11.5px;">#Q-2026-019</span></div>
+          </div>
+        </div>
+        <div class="dossier-sidebar-block">
+          <h4>Gestionnaire</h4>
+          <div class="contact-bloc" style="border:none;padding:0;">
+            <div class="contact-av" style="background:#4E49FC;">F</div>
+            <div>
+              <div class="contact-name">Fanny</div>
+              <div class="contact-role">Gestionnaire Matera</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="filActuPage">
+    <div class="dash-header" style="margin-bottom:20px;">
+      <h1 style="font-size:22px;font-weight:700;color:#26262C;">Fil d'actualité</h1>
+      <p style="font-size:14px;color:#6b7280;margin-top:2px;">Les dernières communications de votre gestionnaire</p>
+    </div>
+
+    <div class="fil-actu-layout">
+      <!-- Filtres -->
+      <div class="fil-actu-filters">
+        <button class="fil-filter active" onclick="toggleFilFilter(this)">Tous</button>
+        <button class="fil-filter" onclick="toggleFilFilter(this)">AG</button>
+        <button class="fil-filter" onclick="toggleFilFilter(this)">Travaux</button>
+        <button class="fil-filter" onclick="toggleFilFilter(this)">Paiement</button>
+        <button class="fil-filter" onclick="toggleFilFilter(this)">Info</button>
+      </div>
+
+      <!-- Liste -->
+      <div class="fil-actu-list">
+        <div class="fil-month-sep">Mars 2026</div>
+        <div class="fil-actu-item unread" onclick="markRead(this, 0)">
+          <div class="fil-unread-dot"></div>
+          <span class="actu-tag tag-ag">AG</span>
+          <div class="fil-actu-body">
+            <div class="fil-actu-title">Convocation AGO 2026 – 15 avril</div>
+            <div class="fil-actu-sub">Ordre du jour disponible dans Documents</div>
+          </div>
+          <span class="fil-actu-date">8 mars 2026</span>
+        </div>
+        <div class="fil-actu-item unread" onclick="markRead(this, 1)">
+          <div class="fil-unread-dot"></div>
+          <span class="actu-tag tag-travaux">Travaux</span>
+          <div class="fil-actu-body">
+            <div class="fil-actu-title">Réfection des balcons – début mi-avril</div>
+            <div class="fil-actu-sub">Entreprise RÉNOV+ – durée estimée 3 semaines</div>
+          </div>
+          <span class="fil-actu-date">2 mars 2026</span>
+        </div>
+        <div class="fil-month-sep">Février 2026</div>
+        <div class="fil-actu-item" onclick="markRead(this, 2)">
+          <div class="fil-unread-dot"></div>
+          <span class="actu-tag tag-paiement">Paiement</span>
+          <div class="fil-actu-body">
+            <div class="fil-actu-title">Appel de fonds Q2 2026 – 450 €</div>
+            <div class="fil-actu-sub">Échéance au 1er avril 2026</div>
+          </div>
+          <span class="fil-actu-date">14 fév. 2026</span>
+        </div>
+        <div class="fil-actu-item" onclick="markRead(this, 3)">
+          <div class="fil-unread-dot"></div>
+          <span class="actu-tag tag-info">Info</span>
+          <div class="fil-actu-body">
+            <div class="fil-actu-title">Intervention interphone – résolu</div>
+            <div class="fil-actu-sub">Prestataire SECUR intervenu le 3 fév.</div>
+          </div>
+          <span class="fil-actu-date">3 fév. 2026</span>
+        </div>
+        <div class="fil-month-sep">Janvier 2026</div>
+        <div class="fil-actu-item" onclick="">
+          <div class="fil-unread-dot"></div>
+          <span class="actu-tag tag-travaux">Travaux</span>
+          <div class="fil-actu-body">
+            <div class="fil-actu-title">Réfection des balcons – vote en AG</div>
+            <div class="fil-actu-sub">Devis RÉNOV+ validé à 38 400 € TTC</div>
+          </div>
+          <span class="fil-actu-date">10 jan. 2026</span>
+        </div>
+        <div class="fil-actu-item" onclick="">
+          <div class="fil-unread-dot"></div>
+          <span class="actu-tag tag-paiement">Paiement</span>
+          <div class="fil-actu-body">
+            <div class="fil-actu-title">Appel de fonds Q1 2026 – 450 €</div>
+            <div class="fil-actu-sub">Échéance au 1er janvier 2026</div>
+          </div>
+          <span class="fil-actu-date">2 jan. 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE DOSSIERS COPRO -->
+  <div id="dossiersCoproPage">
+    <div style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:flex-start;justify-content:space-between;">
+      <div>
+        <h1 style="font-size:22px;font-weight:700;color:#26262C;">Dossiers de la copro</h1>
+        <p style="font-size:14px;color:#6b7280;margin-top:2px;">Tous les sujets en cours et archivés de votre copropriété</p>
+      </div>
+      <button style="padding:9px 18px;background:#B03091;border:none;border-radius:8px;font-size:13px;font-weight:600;color:white;cursor:pointer;font-family:inherit;white-space:nowrap;" onmouseover="this.style.background='#8f2577'" onmouseout="this.style.background='#B03091'">Créer un dossier</button>
+    </div>
+
+    <!-- Toolbar -->
+    <!-- Ligne 1 : filtres -->
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <div class="dossiers-search" style="min-width:180px;max-width:220px;">
+        <svg width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="dossiers-search-input" placeholder="Rechercher un dossier…" oninput="filterDossiers()"/>
+      </div>
+      <select class="dossiers-select" id="dossiers-filter-type" onchange="filterDossiers()">
+        <option value="">Toutes les typologies</option>
+        <option value="Sinistre">Sinistre</option>
+        <option value="Travaux">Travaux</option>
+        <option value="Contentieux">Contentieux</option>
+        <option value="Maintenance">Maintenance</option>
+        <option value="Administratif">Administratif</option>
+      </select>
+      <select class="dossiers-select" id="dossiers-filter-status" onchange="filterDossiers()">
+        <option value="">Tous les statuts</option>
+        <option value="en-cours">En cours</option>
+        <option value="attente">En attente</option>
+        <option value="termine">Terminé</option>
+      </select>
+      <select class="dossiers-select" id="dossiers-sort" onchange="filterDossiers()">
+        <option value="date">Trier par date</option>
+        <option value="alpha">Trier par nom</option>
+        <option value="type">Trier par type</option>
+      </select>
+    </div>
+    <!-- Ligne 2 : compteur + toggle -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div class="dossiers-results" id="dossiers-count" style="margin-bottom:0;"><strong>8</strong> dossiers</div>
+      <div class="dossiers-toggle" onclick="toggleMine()">
+        <div class="toggle-track" id="mine-track"><div class="toggle-thumb"></div></div>
+        <span class="dossiers-toggle-label">Mes dossiers</span>
+      </div>
+    </div>
+
+    <div class="dossiers-list" id="dossiers-list">
+      <div class="dossier-row" data-type="Contentieux" data-status="en-cours" data-title="Recouvrement de charges Guillaume LEBEE" data-date="2026-03-10">
+        <div class="dossier-emoji">⚖️</div>
+        <div class="dossier-row-body">
+          <div class="dossier-row-title">Recouvrement de charges – Guillaume LEBEE</div>
+          <div class="dossier-row-sub">Contentieux · Suivi avocat</div>
+        </div>
+        <div class="dossier-row-meta">
+          <span class="dossier-row-date">10 mars 2026</span>
+          <span class="dossier-status en-cours">En cours</span>
+          <div class="dossier-notif" onclick="event.stopPropagation();this.classList.toggle('active')"><svg width="14" height="14" fill="none" stroke="#26262C" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        </div>
+      </div>
+      <div class="dossier-row" data-type="Maintenance" data-status="en-cours" data-title="Ascenseur bruit sourd frottement" data-date="2026-02-20">
+        <div class="dossier-emoji">🔧</div>
+        <div class="dossier-row-body">
+          <div class="dossier-row-title">Ascenseur – bruit sourd (frottement)</div>
+          <div class="dossier-row-sub">Maintenance · Prestataire contacté</div>
+        </div>
+        <div class="dossier-row-meta">
+          <span class="dossier-row-date">20 fév. 2026</span>
+          <span class="dossier-status en-cours">En cours</span>
+          <div class="dossier-notif" onclick="event.stopPropagation();this.classList.toggle('active')"><svg width="14" height="14" fill="none" stroke="#26262C" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        </div>
+      </div>
+      <div class="dossier-row" data-type="Administratif" data-status="en-cours" data-title="AG ordinaire en cours de préparation" data-date="2026-02-15">
+        <div class="dossier-emoji">📋</div>
+        <div class="dossier-row-body">
+          <div class="dossier-row-title">AG ordinaire en cours de préparation</div>
+          <div class="dossier-row-sub">Administratif · En cours</div>
+        </div>
+        <div class="dossier-row-meta">
+          <span class="dossier-row-date">15 fév. 2026</span>
+          <span class="dossier-status en-cours">En cours</span>
+          <div class="dossier-notif" onclick="event.stopPropagation();this.classList.toggle('active')"><svg width="14" height="14" fill="none" stroke="#26262C" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        </div>
+      </div>
+      <div class="dossier-row" data-type="Sinistre" data-status="en-cours" data-title="Dégât des eaux escalier Bât B" data-date="2026-01-21" data-mine="true" onclick="openDossier()" style="cursor:pointer;">
+        <div class="dossier-emoji">💧</div>
+        <div class="dossier-row-body">
+          <div class="dossier-row-title">Dégât des eaux – escalier Bât. B</div>
+          <div class="dossier-row-sub">Sinistre · Déclaration assurance en cours</div>
+        </div>
+        <div class="dossier-row-meta">
+          <span class="dossier-row-date">21 jan. 2026</span>
+          <span class="dossier-status en-cours">En cours</span>
+          <div class="dossier-notif active" onclick="event.stopPropagation();this.classList.toggle('active')"><svg width="14" height="14" fill="none" stroke="#26262C" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        </div>
+      </div>
+      <div class="dossier-row" data-type="Travaux" data-status="en-cours" data-title="Balcons audit structurel" data-date="2026-01-10">
+        <div class="dossier-emoji">🏗️</div>
+        <div class="dossier-row-body">
+          <div class="dossier-row-title">Balcons – audit structurel en cours</div>
+          <div class="dossier-row-sub">Travaux · Devis reçus</div>
+        </div>
+        <div class="dossier-row-meta">
+          <span class="dossier-row-date">10 jan. 2026</span>
+          <span class="dossier-status en-cours">En cours</span>
+          <div class="dossier-notif" onclick="event.stopPropagation();this.classList.toggle('active')"><svg width="14" height="14" fill="none" stroke="#26262C" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        </div>
+      </div>
+      <div class="dossier-row" data-type="Contentieux" data-status="attente" data-title="Anciens copropriétaires débiteurs" data-date="2025-11-05">
+        <div class="dossier-emoji">⚖️</div>
+        <div class="dossier-row-body">
+          <div class="dossier-row-title">Anciens copropriétaires débiteurs</div>
+          <div class="dossier-row-sub">Contentieux · En attente</div>
+        </div>
+        <div class="dossier-row-meta">
+          <span class="dossier-row-date">5 nov. 2025</span>
+          <span class="dossier-status attente">En attente</span>
+          <div class="dossier-notif" onclick="event.stopPropagation();this.classList.toggle('active')"><svg width="14" height="14" fill="none" stroke="#26262C" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        </div>
+      </div>
+      <div class="dossier-row" data-type="Travaux" data-status="termine" data-title="Remplacement portail entrée" data-date="2025-09-12">
+        <div class="dossier-emoji">🚪</div>
+        <div class="dossier-row-body">
+          <div class="dossier-row-title">Remplacement portail entrée</div>
+          <div class="dossier-row-sub">Travaux · Terminé</div>
+        </div>
+        <div class="dossier-row-meta">
+          <span class="dossier-row-date">12 sep. 2025</span>
+          <span class="dossier-status termine">Terminé</span>
+          <div class="dossier-notif" onclick="event.stopPropagation();this.classList.toggle('active')"><svg width="14" height="14" fill="none" stroke="#26262C" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        </div>
+      </div>
+      <div class="dossier-row" data-type="Sinistre" data-status="termine" data-title="Fuite toiture bâtiment A" data-date="2025-06-03">
+        <div class="dossier-emoji">🏠</div>
+        <div class="dossier-row-body">
+          <div class="dossier-row-title">Fuite toiture – bâtiment A</div>
+          <div class="dossier-row-sub">Sinistre · Clôturé</div>
+        </div>
+        <div class="dossier-row-meta">
+          <span class="dossier-row-date">3 juin 2025</span>
+          <span class="dossier-status termine">Terminé</span>
+          <div class="dossier-notif" onclick="event.stopPropagation();this.classList.toggle('active')"><svg width="14" height="14" fill="none" stroke="#26262C" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- DRAWER OVERLAY -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-header-left">
+      <span class="drawer-tag" id="drawerTag"></span>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">×</button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-title" id="drawerTitle"></div>
+    <div class="drawer-date" id="drawerDate"></div>
+    <div class="drawer-content" id="drawerContent"></div>
+  </div>
+</div>
+
+<button class="widget-btn" id="widgetBtn" onclick="togglePanel()">
+  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+  Contactez-nous
+</button>
+
+<div class="panel" id="panel">
+  <div class="panel-header">
+    <div class="panel-header-left">
+      <button class="ph-back" id="backBtn" onclick="goBack()" style="display:none">‹</button>
+      <h3 id="panelTitle">Contactez-nous</h3>
+    </div>
+    <button class="ph-close" onclick="togglePanel()">×</button>
+  </div>
+  <div class="screen active" id="sc-0">
+    <div class="panel-body">
+      <!-- Gestionnaire -->
+      <div style="display:flex;align-items:center;gap:10px;padding:4px 0 16px;border-bottom:1px solid #f0f0f0;margin-bottom:16px;">
+        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#4E49FC,#7c78ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:15px;flex-shrink:0;">F</div>
+        <div>
+          <div style="font-size:13.5px;font-weight:600;color:#26262C;">Fanny</div>
+          <div style="font-size:12px;color:#6b7280;">Votre gestionnaire</div>
+        </div>
+      </div>
+
+      <!-- Remonter un incident -->
+      <button class="choice-row" onclick="openIncidentPage()" style="margin-bottom:8px;border-radius:10px;">
+        <div style="width:38px;height:38px;border-radius:10px;background:#fff0f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="18" height="18" fill="none" stroke="#ef4444" stroke-width="1.8" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div style="flex:1;margin-left:12px;">
+          <div style="font-size:13.5px;font-weight:600;color:#26262C;">Remonter un incident</div>
+          <div style="font-size:13px;color:#9ca3af;margin-top:2px;">Dégât des eaux, vandalisme…</div>
+        </div>
+        <svg width="14" height="14" fill="none" stroke="#c4c4c4" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <!-- Nous poser une question -->
+      <div style="border:1.5px solid #e5e7eb;border-radius:10px;overflow:hidden;">
+        <button class="accordion-trigger" id="accTrigger" onclick="toggleAccordion()" style="border-radius:0;padding:12px 14px;">
+          <div style="width:38px;height:38px;border-radius:10px;background:#f0f0ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="18" height="18" fill="none" stroke="#4E49FC" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div style="flex:1;margin-left:12px;">
+            <div style="font-size:13.5px;font-weight:600;color:#26262C;">Nous poser une question</div>
+            <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Message, chatbot ou téléphone</div>
+          </div>
+          <svg id="accChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;transition:transform 0.2s;"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="accordion-content" id="accContent">
+          <!-- Message écrit -->
+          <button class="acc-item" onclick="openMessagePage()" style="padding:12px 16px 12px 20px;">
+            <div style="width:32px;height:32px;border-radius:8px;background:#f0f0ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="15" height="15" fill="none" stroke="#4E49FC" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
+            </div>
+            <span style="font-size:13px;font-weight:600;color:#26262C;margin-left:12px;flex:1;">Message écrit</span>
+            <svg width="14" height="14" fill="none" stroke="#c4c4c4" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <!-- Chatbot -->
+          <button class="acc-item" onclick="goTo('chatbot')" style="padding:12px 16px 12px 20px;">
+            <div style="width:32px;height:32px;border-radius:8px;background:#f0f0ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="15" height="15" fill="none" stroke="#4E49FC" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1" fill="#4E49FC"/><circle cx="12" cy="10" r="1" fill="#4E49FC"/><circle cx="15" cy="10" r="1" fill="#4E49FC"/></svg>
+            </div>
+            <div style="margin-left:12px;flex:1;">
+              <div style="font-size:13px;font-weight:600;color:#26262C;">Chatbot</div>
+              <div style="font-size:13px;color:#9ca3af;margin-top:1px;">Réponse immédiate</div>
+            </div>
+            <svg width="14" height="14" fill="none" stroke="#c4c4c4" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <!-- Téléphone -->
+          <div class="acc-item phone-item" style="padding:12px 16px 12px 20px;">
+            <div style="width:32px;height:32px;border-radius:8px;background:#f0f0ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="15" height="15" fill="none" stroke="#4E49FC" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div style="margin-left:12px;flex:1;">
+              <div style="font-size:13px;font-weight:600;color:#26262C;">Téléphone</div>
+              <div style="font-size:13px;color:#9ca3af;margin-top:3px;display:flex;flex-direction:column;gap:1px;">
+                <span>Lun–Ven · 9h–19h</span>
+                <span>Sam · 9h–12h</span>
+              </div>
+            </div>
+            <span style="font-size:12.5px;font-weight:600;color:#26262C;white-space:nowrap;">01 89 71 64 47</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="screen" id="sc-chatbot">
+    <div class="chat-messages" id="chatMsgs">
+      <div class="chat-bot-row">
+        <div class="chat-av">🤖</div>
+        <div class="chat-bot-bubble">Bonjour ! Je suis Giorgia, votre assistante virtuelle. Comment puis-je vous aider ?</div>
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Tapez votre question…" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="chat-send" onclick="sendChat()">›</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL COMMUNIQUER -->
+<div class="modal-overlay" id="modalCommuniquer" onclick="closeModalCommuniquer(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Communiquer</h3>
+      <button class="modal-close" onclick="closeModalCommuniquer()">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Destinataires -->
+      <div class="modal-section">
+        <span class="modal-section-label">Destinataires</span>
+        <div class="comm-chips" style="align-items:center;">
+          <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>Tous les copropriétaires</button>
+          <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>Conseil syndical</button>
+          <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>Les locataires</button>
+          <div style="position:relative;" id="modal-combobox-wrapper">
+            <div id="modal-combobox-input" onclick="openModalCombobox()" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:38px;padding:5px 10px;border:1.5px solid #e5e7eb;border-radius:8px;cursor:text;background:white;transition:border 0.15s;">
+              <span id="modal-combobox-placeholder" style="font-size:13px;color:#9ca3af;">Un copropriétaire…</span>
+              <input id="modal-copro-search" type="text" placeholder="" oninput="filterModalCopros(this.value)" style="display:none;border:none;outline:none;font-size:13px;font-family:inherit;flex:1;min-width:80px;background:transparent;"/>
+            </div>
+            <div id="modal-copro-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border:1.5px solid #4E49FC;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:400;overflow:hidden;">
+              <div style="max-height:160px;overflow-y:auto;">
+                <button class="copro-option" onclick="selectModalCopro(this)" data-name="Guillaume LEBEE">Guillaume LEBEE</button>
+                <button class="copro-option" onclick="selectModalCopro(this)" data-name="Stéphane &amp; V. WATTS">Stéphane &amp; V. WATTS</button>
+                <button class="copro-option" onclick="selectModalCopro(this)" data-name="Benoît RIOU">Benoît RIOU</button>
+                <button class="copro-option" onclick="selectModalCopro(this)" data-name="CHAGNY / SHEPELEVA">CHAGNY / SHEPELEVA</button>
+                <button class="copro-option" onclick="selectModalCopro(this)" data-name="Monique THOMASSET">Monique THOMASSET</button>
+                <button class="copro-option" onclick="selectModalCopro(this)" data-name="Sophie ROUSSEL">Sophie ROUSSEL</button>
+                <button class="copro-option" onclick="selectModalCopro(this)" data-name="Caroline VARIN BERNARD">Caroline VARIN BERNARD</button>
+                <button class="copro-option" onclick="selectModalCopro(this)" data-name="Patrick ROUSSEL">Patrick ROUSSEL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Canal -->
+      <div class="modal-section">
+        <span class="modal-section-label">Canal</span>
+        <div class="comm-chips">
+          <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>📰 Fil d'actualité</button>
+          <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>✉️ Mail</button>
+          <button class="comm-chip" onclick="toggleChip(this)"><span class="comm-chip-box"><span class="comm-chip-check">✓</span></span>💬 SMS</button>
+        </div>
+      </div>
+      <!-- Message -->
+      <div class="modal-section">
+        <span class="modal-section-label">Message</span>
+        <textarea class="comm-textarea" placeholder="Rédigez votre message ici…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sec" onclick="closeModalCommuniquer()">Annuler</button>
+      <button class="btn-pri" style="background:#B03091;" onmouseover="this.style.background='#8f2577'" onmouseout="this.style.background='#B03091'" onclick="closeModalCommuniquer()">Envoyer</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
